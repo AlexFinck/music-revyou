@@ -267,9 +267,21 @@ def register():
 
 @app.route("/create", methods=["POST"])
 def create():
-    username = request.form["username"]
-    password1 = request.form["password1"]
-    password2 = request.form["password2"]
+    username = request.form.get("username", "")
+    password1 = request.form.get("password1", "")
+    password2 = request.form.get("password2", "")
+
+    if not username.strip():
+        flash("Enter a username.")
+        return redirect("/register")
+
+    if not password1.strip() or not password2.strip():
+        flash("Fill in both password fields.")
+        return redirect("/register")
+
+    if password1 != password2:
+        flash("The passwords don't match")
+        return redirect("/register")
 
     if password1 != password2:
         flash("The passwords don't match")
