@@ -166,7 +166,7 @@ def submit_review():
     rating = int(rating)
 
     reviews.add_review(album_title, artist, release_year, rating, review, user_id, classes)
-
+    flash("Review posted.", "review")
     return redirect("/")
 
 @app.route("/edit_review/<int:review_id>")
@@ -212,6 +212,7 @@ def remove_review(review_id):
 
         if "remove" in request.form:
             reviews.remove_review(review_id, user_id)
+            flash("Review deleted.", "review")
             if from_profile == "1":
                 return redirect(url_for("show_user", user_id=user_id))
             return redirect(url_for("index"))
@@ -257,7 +258,7 @@ def update_review():
     rating = int(rating)
 
     reviews.update_review(review_id, album_title, artist, release_year, rating, review, classes)
-
+    flash("Review updated.", "review")
     return redirect("/review/" + str(review_id))
 
 def validate_review(album_title, artist, release_year, rating, review, classes):

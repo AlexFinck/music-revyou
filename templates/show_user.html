@@ -7,7 +7,9 @@
 
 <body>
   <h1>User {{ user.username }}</h1>
-
+  {% for message in get_flashed_messages(category_filter=["review"]) %}
+    <p>{{ message }}</p>
+  {% endfor %}
   {% set review_count = reviews | count %}
   <p>Total reviews: {{ review_count }}</p>
 
