@@ -3,48 +3,51 @@
 {% block title %}{{ review.album_title }}{% endblock %}
 
 {% block content %}
-    <h2>{{ review.album_title }}</h2>
+    <div class="review-card-heading">
+        <h2>{{ review.album_title }}</h2>
+        <span class="review-card-rating">{{ review.rating }}/10</span>
+    </div>
+
+    {% if session.get("user_id") == review.user_id %}
+        <p>
+            <a href="/edit_review/{{ review.id }}">Edit</a> |
+            <a href="{{ url_for('remove_review', review_id=review.id, from_profile=request.args.get('from_profile')) }}">Remove</a>
+        </p>
+    {% endif %}
 
     {% for message in get_flashed_messages(category_filter=["review"]) %}
         <p class="info">{{ message }}</p>
     {% endfor %}
 
-    {% if session.get("user_id") == review.user_id %}
-        <p>
-            <a href="/edit_review/{{ review.id }}">Edit</a>
-            <a href="{{ url_for('remove_review', review_id=review.id, from_profile=request.args.get('from_profile')) }}">Remove</a>
-        </p>
-    {% endif %}
-
-    <p>Artist: {{ review.artist }}</p>
-    <p>Release year: {{ review.release_year }}</p>
-    <p>Rating (1-10): {{ review.rating }}/10</p>
+    <p><strong>Artist:</strong> {{ review.artist }}</p>
+    <p><strong>Release year:</strong> {{ review.release_year }}</p>
+    <p><strong>Reviewed by:</strong> <a href="{{ url_for('show_user', user_id=review.user_id) }}">{{ review.username }}</a></p>
 
     {% for title, choices in classes | groupby("title") %}
-        <p>{{ title }}: {{ choices | map(attribute="value") | join(", ") }}</p>
+        <p><strong>{{ title }}:</strong> {{ choices | map(attribute="value") | join(", ") }}</p>
     {% endfor %}
 
-    <p>Review: {{ (review.review or '') | show_lines }}</p>
-    <p>Reviewed by: <a href="/user/{{ review.user_id }}">{{ review.username }}</a></p>
-
+    <h3>Review</h3>
+    <p>{{ (review.review or "No written review.") | show_lines }}</p>   
     <h3 id="comments">Comments</h3>
 
-    {% if comments %}
-        <ul>
-            {% for comment in comments %}
-                <li>
-                    {{ comment.body | show_lines }},
-                    <a href="/user/{{ comment.user_id }}">{{ comment.username }}</a>
-                    {% if session.get("user_id") == comment.user_id %}
-                        <a href="{{ url_for('edit_comment', comment_id=comment.id, from_profile=request.args.get('from_profile')) }}">Edit comment</a>
-                        <a href="{{ url_for('remove_comment', comment_id=comment.id, from_profile=request.args.get('from_profile')) }}">Remove comment</a>
-                    {% endif %}
-                </li>
-            {% endfor %}
-        </ul>
+    {% for comment in comments %}
+        <article class="comment">
+            <p class="comment-author">
+                <a href="{{ url_for('show_user', user_id=comment.user_id) }}">{{ comment.username }}</a>
+            </p>
+            <p class="comment-body">{{ comment.body | show_lines }}</p>
+
+            {% if session.get("user_id") == comment.user_id %}
+                <p class="comment-actions">
+                    <a href="{{ url_for('edit_comment', comment_id=comment.id, from_profile=request.args.get('from_profile')) }}" aria-label="Edit comment">Edit</a>
+                    <a href="{{ url_for('remove_comment', comment_id=comment.id, from_profile=request.args.get('from_profile')) }}" aria-label="Remove comment">Remove</a>
+                </p>
+            {% endif %}
+        </article>
     {% else %}
         <p>No comments yet.</p>
-    {% endif %}
+    {% endfor %}
 
     {% if session.get("user_id") is not none %}
         <h3>New comment</h3>
@@ -53,7 +56,7 @@
             <p class="info">{{ message }}</p>
         {% endfor %}
 
-        <form action="/create_comment" method="post">
+        <form class="comment-form" action="/create_comment" method="post">
             <input type="hidden" name="review_id" value="{{ review.id }}" />
             <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
 
