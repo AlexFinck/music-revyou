@@ -12,22 +12,21 @@
     <form action="/update_review" method="post">
         <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
         <h1>Edit review</h1>
-
         <p>
-            Album title: <br />
-            <input type="text" name="album_title" maxlength="200" value="{{ filled.album_title }}" required />
+            <label for="album_title">Album title:</label><br />
+            <input type="text" id="album_title" name="album_title" maxlength="200" value="{{ filled.album_title }}" required />
         </p>
         <p>
-            Artist: <br />
-            <input type="text" name="artist" maxlength="200" value="{{ filled.artist }}" required />
+            <label for="artist">Artist:</label><br />
+            <input type="text" id="artist" name="artist" value="{{ filled.artist }}" required />
         </p>
         <p>
-            Release year: <br />
-            <input type="text" name="release_year" value="{{ filled.release_year }}" required />
+            <label for="release_year">Release year:</label><br />
+            <input type="text" id="release_year" name="release_year" value="{{ filled.release_year }}" required />
         </p>
         <p>
-            Rating (1-10): <br />
-            <input type="text" name="rating" value="{{ filled.rating }}" required />
+            <label for="rating">Rating (1–10):</label><br />
+            <input type="text" id="rating" name="rating" value="{{ filled.rating }}" required />
         </p>
         {% for title in all_classes %}
             <details>
@@ -44,8 +43,8 @@
             </details>
         {% endfor %}
         <p>
-            Review (optional): <br />
-            <textarea name="review" rows="5" cols="40">{{ filled.review or '' }}</textarea>
+            <label for="review">Review (optional):</label><br />
+            <textarea id="review" name="review" rows="5" cols="40">{{ filled.review or '' }}</textarea>
         </p>
         <input type="hidden" name="review_id" value="{{ review_id }}" />
         <input type="submit" value="Apply changes" />

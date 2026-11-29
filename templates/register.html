@@ -12,16 +12,16 @@
 
   <form action="/create" method="post">
     <p>
-      Username: <br />
-      <input type="text" name="username" value="{{ filled.username }}" />
+      <label for="username">Username:</label><br />
+      <input type="text" id="username" name="username" value="{{ filled.username }}" />
     </p>
     <p>
-      Password: <br />
-      <input type="password" name="password1" />
+      <label for="password1">Password:</label><br />
+      <input type="password" id="password1" name="password1" />
     </p>
     <p>
-      Password again: <br />
-      <input type="password" name="password2" />
+      <label for="password2">Password again:</label><br />
+      <input type="password" id="password2" name="password2" />
     </p>
     <input type="submit" value="Create account" />
   </form>

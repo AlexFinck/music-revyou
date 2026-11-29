@@ -9,10 +9,11 @@
     <h1>Search review</h1>
 
     <form action="/search_review" method="get">
-     <p>
-       Search: <input type="text" name="query" value="{{ query }}" >
-     </p>
-    <input type="submit" value="Send">
+        <p>
+            <label for="query">Album title or artist:</label><br />
+            <input type="text" id="query" name="query" value="{{ query }}" />
+        </p>
+        <button type="submit">Search</button>
     </form>
 
     <p>
