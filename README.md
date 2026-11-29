@@ -1,93 +1,40 @@
 # Music RevYou
 
-*Music reviews, from you.*
+Music RevYou is a Flask web app for sharing and discovering album reviews. It stores accounts, reviews, and comments in SQLite.
 
-Music RevYou is a web application where users can share album reviews, rate music and discover albums reviewed by other users.
+## Features
 
-## Planned Features
+- Create an account and sign in.
+- Post album reviews with the album title, artist, release year, a rating from 1 to 10, and optional review text.
+- Edit or delete your own reviews.
+- Select one or more genres and languages for a review. The available choices are stored in the database.
+- Browse reviews and search by album title or artist.
+- View user profiles with their reviews, total review count, and average rating.
+- Comment on your own reviews and other users’ reviews. Edit or delete your own comments.
 
-- Users can create an account and log in to the application.
+## Run locally
 
-- Users can create album reviews containing the album title, artist, release year, a numerical rating (1–10) and a written review. Users can also edit and delete their own reviews.
+Python 3.12 is recommended. You’ll also need Git and the `sqlite3` command-line tool.
 
-- Users can view album reviews created by themselves and other users.
+From a terminal on Linux or WSL, run these commands to set up a fresh copy:
 
-- Users can search for album reviews using criteria such as album title, artist, genre, language and release year. The search includes reviews from all users.
+```bash
+git clone https://github.com/AlexFinck/music-revyou.git
+cd music-revyou
+python3 -m venv venv
+source venv/bin/activate
+python -m pip install Flask
+sqlite3 database.db < schema.sql
+sqlite3 database.db < init.sql
+flask run
+```
 
-- The application has user profile pages displaying each user's album reviews and statistics, such as the total number of reviews and average rating.
+Open `http://127.0.0.1:5000` in your browser. Run the two SQLite commands once when setting up a fresh database. `schema.sql` creates the tables, and `init.sql` adds the genre and language options. On later runs, activate the virtual environment and run `flask run`.
 
-- Users can classify the albums they review by genre and language. The available classification options are defined in the database, and users can select multiple options for each classification.
+## Try it out
 
-- Users can comment on album reviews created by themselves or other users. Comments are displayed alongside the corresponding reviews.
-
-## Implemented Features
-
-- Users can create an account and log in to the application.
-
-- Logged-in users can create album reviews containing an album title, artist, release year, numerical rating (1–10) and written review.
-
-- Users can view album reviews created by themselves and other users.
-
-- Users can edit and delete reviews they have created.
-
-- Users can search for album reviews by album title or artist.
-
-
-## Installation Instructions
-
-**Prerequisites:** Python 3, pip, Python venv, Git and SQLite3 must be installed before following these instructions. These instructions are intended for Ubuntu/Linux.
-
-1. **Clone the repository**
-
-   Begin by cloning the remote GitHub repository:
-
-   `git clone https://github.com/AlexFinck/music-revyou.git`
-
-2. **Navigate to the project directory**
-
-   `cd music-revyou`
-
-3. **Create a Python virtual environment**
-
-   Create a virtual environment to keep the project's Python packages separate from other projects:
-
-   `python3 -m venv venv`
-
-4. **Activate the virtual environment**
-
-   `source venv/bin/activate`
-
-5. **Install Flask**
-
-   Install the Flask library inside the virtual environment:
-
-   `pip install flask`
-
-6. **Initialize the SQLite database**
-
-   Create the database and initialize its tables by executing the SQL statements in `schema.sql`:
-
-   `sqlite3 database.db < schema.sql`
-
-   This step should be performed when setting up a new database.
-
-7. **Start the application**
-
-   Start the Flask development server:
-
-   `flask run`
-   
-8. **Open and test the application**
-
-   Open your web browser and navigate to the address displayed in the terminal after running flask run.
-
-   You can now test the application's functionality by creating an account, logging in, adding album reviews, viewing reviews, editing or deleting your own reviews, and searching for reviews by album title or artist.
-
-   To stop the server, press `Ctrl+C` in the terminal.
-
-   
-
-
-
-
-
+1. Create an account and sign in. Post an album review with a rating and select multiple genres or languages.
+2. Open **My profile** to see your review, total review count, and average rating.
+3. Sign out, create a second account, and sign in. Use **Search reviews** to find the first account’s review by album title or artist.
+4. Open that review and post a comment. Check that the comment appears with the second account’s username. Try editing and deleting the comment.
+5. Check that the second account can read and comment on the review, while the review’s **Edit** and **Remove** links are available only to its author.
