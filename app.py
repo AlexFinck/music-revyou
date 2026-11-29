@@ -74,6 +74,28 @@ def create_comment():
 
     return redirect(url_for("show_review", review_id=review_id, _anchor="comments"))
 
+@app.route("/remove_comment/<int:comment_id>", methods=["GET", "POST"])
+def remove_comment(comment_id):
+    user_id = require_login()
+    comment = reviews.get_comment(comment_id)
+    if comment is None:
+        abort(404)
+    if comment["user_id"] != user_id:
+        abort(403)
+
+    if request.method == "POST":
+        check_csrf()
+        if "remove" in request.form:
+            reviews.remove_comment(comment_id, user_id)
+        return redirect(url_for(
+            "show_review",
+            review_id=comment["review_id"],
+            from_profile=request.args.get("from_profile"),
+            _anchor="comments",
+        ))
+
+    return render_template("remove_comment.html", comment=comment)
+
 def check_csrf():
     token = session.get("csrf_token")
     submitted = request.form.get("csrf_token", "")

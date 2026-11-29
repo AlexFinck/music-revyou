@@ -90,8 +90,17 @@ def add_comment(review_id, user_id, body):
 
 
 def get_comments(review_id):
-    sql = """SELECT comments.body, users.id AS user_id, users.username
+    sql = """SELECT comments.id, comments.body, users.id AS user_id, users.username
              FROM comments JOIN users ON comments.user_id = users.id
              WHERE comments.review_id = ?
              ORDER BY comments.id DESC"""
     return db.query(sql, [review_id])
+
+def get_comment(comment_id):
+    sql = "SELECT id, review_id, user_id, body FROM comments WHERE id = ?"
+    result = db.query(sql, [comment_id])
+    return result[0] if result else None
+
+def remove_comment(comment_id, user_id):
+    sql = "DELETE FROM comments WHERE id = ? AND user_id = ?"
+    db.execute(sql, [comment_id, user_id])

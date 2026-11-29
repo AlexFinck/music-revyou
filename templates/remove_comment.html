@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Remove comment</title>
+</head>
+
+<body>
+    <h1>Remove comment</h1>
+    <p>{{ comment.body }}</p>
+    <p>Are you sure you want to remove this comment?</p>
+
+    <form action="{{ url_for('remove_comment', comment_id=comment.id, from_profile=request.args.get('from_profile')) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+        <input type="submit" name="remove" value="Remove comment" />
+        <input type="submit" name="back" value="Return" />
+    </form>
+</body>
+
+</html>
