@@ -101,6 +101,10 @@ def get_comment(comment_id):
     result = db.query(sql, [comment_id])
     return result[0] if result else None
 
+def update_comment(comment_id, user_id, body):
+    sql = "UPDATE comments SET body = ? WHERE id = ? AND user_id = ?"
+    db.execute(sql, [body, comment_id, user_id])
+
 def remove_comment(comment_id, user_id):
     sql = "DELETE FROM comments WHERE id = ? AND user_id = ?"
     db.execute(sql, [comment_id, user_id])

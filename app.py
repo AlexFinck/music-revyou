@@ -74,6 +74,32 @@ def create_comment():
 
     return redirect(url_for("show_review", review_id=review_id, _anchor="comments"))
 
+@app.route("/edit_comment/<int:comment_id>", methods=["GET", "POST"])
+def edit_comment(comment_id):
+    user_id = require_login()
+    comment = reviews.get_comment(comment_id)
+    if comment is None:
+        abort(404)
+    if comment["user_id"] != user_id:
+        abort(403)
+
+    body = comment["body"]
+    if request.method == "POST":
+        check_csrf()
+        body = request.form.get("comment", "").strip()
+        if not body or len(body) > 500:
+            flash("Enter a comment between 1 and 500 characters.", "comment")
+        else:
+            reviews.update_comment(comment_id, user_id, body)
+            return redirect(url_for(
+                "show_review",
+                review_id=comment["review_id"],
+                from_profile=request.args.get("from_profile"),
+                _anchor="comments",
+            ))
+
+    return render_template("edit_comment.html", comment=comment, body=body)
+
 @app.route("/remove_comment/<int:comment_id>", methods=["GET", "POST"])
 def remove_comment(comment_id):
     user_id = require_login()
