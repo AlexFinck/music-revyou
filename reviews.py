@@ -75,15 +75,12 @@ def remove_review(review_id, user_id):
     db.execute(sql, [review_id, user_id])
 
 def search_reviews(query):
-    sql = """SELECT 
-    id, 
-    album_title
-    FROM reviews
-    WHERE album_title LIKE ? OR artist LIKE ?
-    ORDER BY id DESC"""
+    sql = """SELECT r.id, r.album_title, r.artist, r.rating, r.user_id, u.username
+             FROM reviews r JOIN users u ON r.user_id = u.id
+             WHERE r.album_title LIKE ? OR r.artist LIKE ?
+             ORDER BY r.id DESC"""
     like = "%" + query + "%"
-
-    return db.query(sql, ["%" + query + "%", "%" + query + "%"])
+    return db.query(sql, [like, like])
     
 def add_comment(review_id, user_id, body):
     sql = "INSERT INTO comments (review_id, user_id, body) VALUES (?, ?, ?)"

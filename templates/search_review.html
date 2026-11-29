@@ -16,11 +16,12 @@
     <p><a href="/">Return</a></p>
 
     {% if query %}
-        <h3>Results</h3>
-        <ul>
+        <section aria-label="Search results">
             {% for review in results %}
-                <li><a href="/review/{{ review.id }}">{{ review.album_title }}</a></li>
+                {% include "review_card.html" %}
+            {% else %}
+                <p>No matching reviews.</p>
             {% endfor %}
-        </ul>
+        </section>
     {% endif %}
 {% endblock %}
