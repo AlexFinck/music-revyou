@@ -9,7 +9,8 @@
     <h1>Review removal</h1>
     <p>Review: {{ review.album_title }}</p>
     <p>Are you sure you want to remove this review?</p>
-    <form action="/remove_review/{{ review.id }}" method="post">
+
+    <form action="{{ url_for('remove_review', review_id=review.id, from_profile=request.args.get('from_profile')) }}" method="post">
         <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
         <input type="submit" name="remove" value="Remove review" >
         <input type="submit" name="back" value="Return">

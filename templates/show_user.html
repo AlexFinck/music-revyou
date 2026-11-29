@@ -18,9 +18,10 @@
 
   <h2>Album reviews</h2>
   <ul>
-    {% for review in reviews %}
-      <li><a href="/review/{{ review.id }}">{{ review.album_title }}</a></li>
-    {% endfor %}
+  {% set from_profile = 1 if session.get("user_id") == user.id else none %}
+  {% for review in reviews %}
+    <li><a href="{{ url_for('show_review', review_id=review.id, from_profile=from_profile) }}">{{ review.album_title }}</a></li>
+  {% endfor %}
   </ul>
 
   <p><a href="/">Back to homepage</a></p>

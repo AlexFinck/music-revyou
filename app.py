@@ -162,19 +162,22 @@ def remove_review(review_id):
 
     if request.method == "POST":
         check_csrf()
-        if "remove" in request.form:
-            reviews.remove_review(review_id, session["user_id"])
-            return redirect("/")
+        from_profile = request.args.get("from_profile")
 
-        else:
-            return redirect("/review/" + str(review_id))
+        if "remove" in request.form:
+            reviews.remove_review(review_id, user_id)
+            if from_profile == "1":
+                return redirect(url_for("show_user", user_id=user_id))
+            return redirect(url_for("index"))
+
+        return redirect(url_for("show_review", review_id=review_id, from_profile=from_profile))
 
 
 
 @app.route("/update_review", methods=["POST"])
 def update_review():
     require_login()
-    check_csrf()    
+    check_csrf()
     review_id = request.form["review_id"]
     review = reviews.get_review(review_id)
 
