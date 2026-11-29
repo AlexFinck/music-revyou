@@ -128,8 +128,6 @@ def check_csrf():
     if not token or not compare_digest(token.encode(), submitted.encode()):
         abort(403)
 
-
-
 def require_login():
     user_id = session.get("user_id")
     if user_id is None:
@@ -314,38 +312,34 @@ def validate_review(album_title, artist, release_year, rating, review, classes):
 
 @app.route("/register")
 def register():
-    return render_template("register.html")
+    return render_template("register.html", filled={})
 
 @app.route("/create", methods=["POST"])
 def create():
     username = request.form.get("username", "")
     password1 = request.form.get("password1", "")
     password2 = request.form.get("password2", "")
+    filled = {"username": username}
 
     if not username.strip():
         flash("Enter a username.")
-        return redirect("/register")
+        return render_template("register.html", filled=filled)
 
     if not password1.strip() or not password2.strip():
         flash("Fill in both password fields.")
-        return redirect("/register")
+        return render_template("register.html", filled=filled)
 
     if password1 != password2:
         flash("The passwords don't match")
-        return redirect("/register")
-
-    if password1 != password2:
-        flash("The passwords don't match")
-        return redirect("/register")
+        return render_template("register.html", filled=filled)
 
     try:
         users.create_user(username, password1)
-
     except sqlite3.IntegrityError:
         flash("Username already taken")
-        return redirect("/register")
+        return render_template("register.html", filled=filled)
 
-    flash("Account created succesfully!")
+    flash("Account created successfully!")
     return redirect("/")
 
 @app.route("/login", methods=["GET", "POST"])
