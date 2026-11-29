@@ -1,47 +1,24 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Music-revyou</title>
-</head>
+{% block title %}Music-revyou{% endblock %}
 
-<body>
-  <h1>Music-revyou</h1>
-  
-  {% for message in get_flashed_messages() %}
-    <p>{{ message }}</p>
-  {% endfor %}
-
-  {% if session.user_id %}
-  <p>
-    Signed in as {{ session.username }}.
-    <a href="{{ url_for('show_user', user_id=session.user_id) }}">My profile</a>
-  </p>
-  <form action="/logout" method="post">
-    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-    <button type="submit">Log out</button>
-  </form>
-  <p>
-    <a href="/new_review">New review</a>
-  </p>
-  {% else %}
-  <p>
-    <a href="/login">Log in</a>
-    <a href="/register">Create account</a>
-  </p>
-  {% endif %}
-
-  <p>
-    <a href="/search_review">Search review</a>
-  </p>
-
+{% block content %}
   <h2>Album reviews</h2>
 
-  <ul>
-    {% for review in reviews %}
-    <li><a href="/review/{{ review.id }}">{{ review.album_title }}</a></li>
-    {% endfor %}
-  </ul>
-</body>
+  {% for message in get_flashed_messages() %}
+    <p class="info">{{ message }}</p>
+  {% endfor %}
 
-</html>
+  {% if session.get("user_id") is not none %}
+    <p>Signed in as {{ session.username }}.</p>
+  {% endif %}
+
+  {% for review in reviews %}
+    <div class="review-card">
+      <p><a href="{{ url_for('show_review', review_id=review.id) }}">{{ review.album_title }}</a></p>
+      <p>{{ review.artist }} · {{ review.rating }}/10</p>
+    </div>
+  {% else %}
+    <p>No reviews yet.</p>
+  {% endfor %}
+{% endblock %}

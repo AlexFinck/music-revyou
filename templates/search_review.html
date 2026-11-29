@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Search review</title>
-</head>
+{% block title %}Search review{% endblock %}
 
-<body>
-    <h1>Search review</h1>
+{% block content %}
+    <h2>Search review</h2>
 
     <form action="/search_review" method="get">
         <p>
@@ -16,19 +13,14 @@
         <button type="submit">Search</button>
     </form>
 
-    <p>
-      <a href="/">Return</a>
-    </p>
+    <p><a href="/">Return</a></p>
 
     {% if query %}
-    <h2>Results</h2>
-
-    <ul>
-      {% for review in results %}
-      <li><a href="/review/{{ review.id }}">{{ review.album_title }}</a></li>
-      {% endfor %}
-    </ul>
+        <h3>Results</h3>
+        <ul>
+            {% for review in results %}
+                <li><a href="/review/{{ review.id }}">{{ review.album_title }}</a></li>
+            {% endfor %}
+        </ul>
     {% endif %}
-</body>
-
-</html>
+{% endblock %}

@@ -1,13 +1,12 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Registering</title>
-</head>
+{% block title %}Create account{% endblock %}
 
-<body>
+{% block content %}
+  <h2>Create account</h2>
+
   {% for message in get_flashed_messages() %}
-    <p>{{ message }}</p>
+    <p class="info">{{ message }}</p>
   {% endfor %}
 
   <form action="/create" method="post">
@@ -25,6 +24,4 @@
     </p>
     <input type="submit" value="Create account" />
   </form>
-</body>
-
-</html>
+{% endblock %}

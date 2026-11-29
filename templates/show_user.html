@@ -1,15 +1,14 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>User {{ user.username }}</title>
-</head>
+{% block title %}User {{ user.username }}{% endblock %}
 
-<body>
-  <h1>User {{ user.username }}</h1>
+{% block content %}
+  <h2>User {{ user.username }}</h2>
+
   {% for message in get_flashed_messages(category_filter=["review"]) %}
-    <p>{{ message }}</p>
+    <p class="info">{{ message }}</p>
   {% endfor %}
+
   {% set review_count = reviews | count %}
   <p>Total reviews: {{ review_count }}</p>
 
@@ -18,15 +17,13 @@
     <p>Average rating: {{ "%.1f" | format(average_rating) }}/10</p>
   {% endif %}
 
-  <h2>Album reviews</h2>
+  <h3>Album reviews</h3>
   <ul>
-  {% set from_profile = 1 if session.get("user_id") == user.id else none %}
-  {% for review in reviews %}
-    <li><a href="{{ url_for('show_review', review_id=review.id, from_profile=from_profile) }}">{{ review.album_title }}</a></li>
-  {% endfor %}
+    {% set from_profile = 1 if session.get("user_id") == user.id else none %}
+    {% for review in reviews %}
+      <li><a href="{{ url_for('show_review', review_id=review.id, from_profile=from_profile) }}">{{ review.album_title }}</a></li>
+    {% endfor %}
   </ul>
 
   <p><a href="/">Back to homepage</a></p>
-</body>
-
-</html>
+{% endblock %}

@@ -1,40 +1,31 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Logging in</title>
-</head>
+{% block title %}Log in{% endblock %}
 
-<body>
+{% block content %}
+  <h2>Log in</h2>
+
   {% for message in get_flashed_messages() %}
-    <p>{{ message }}</p>
+    <p class="info">{{ message }}</p>
   {% endfor %}
 
   {% if session.username %}
-  <p>
-    Logged in with username {{ session.username }}
-  </p>
-  <form action="/logout" method="post">
-      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-      <button type="submit">Log out</button>
-  </form>
+    <p>Logged in with username {{ session.username }}.</p>
   {% else %}
-  <form action="/login" method="post">
-    {% if review_id is not none %}
-      <input type="hidden" name="review_id" value="{{ review_id }}" />
-    {% endif %}
+    <form action="/login" method="post">
+      {% if review_id is not none %}
+        <input type="hidden" name="review_id" value="{{ review_id }}" />
+      {% endif %}
 
-    <p>
-      <label for="username">Username:</label><br />
-      <input type="text" id="username" name="username" value="{{ username | default('') }}" required />
-    </p>
-    <p>
-      <label for="password">Password:</label><br />
-      <input type="password" id="password" name="password" required />
-    </p>
-    <input type="submit" value="Log in" />
-  </form>
+      <p>
+        <label for="username">Username:</label><br />
+        <input type="text" id="username" name="username" value="{{ username | default('') }}" required />
+      </p>
+      <p>
+        <label for="password">Password:</label><br />
+        <input type="password" id="password" name="password" required />
+      </p>
+      <input type="submit" value="Log in" />
+    </form>
   {% endif %}
-</body>
-
-</html>
+{% endblock %}

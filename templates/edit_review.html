@@ -1,17 +1,17 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-    <title>Edit review</title>
-</head>
+{% block title %}Edit review{% endblock %}
 
-<body>
+{% block content %}
     {% for message in get_flashed_messages() %}
-        <p>{{ message }}</p>
+        <p class="info">{{ message }}</p>
     {% endfor %}
+
     <form action="/update_review" method="post">
         <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-        <h1>Edit review</h1>
+        <input type="hidden" name="review_id" value="{{ review_id }}" />
+        <h2>Edit review</h2>
+
         <p>
             <label for="album_title">Album title:</label><br />
             <input type="text" id="album_title" name="album_title" maxlength="200" value="{{ filled.album_title }}" required />
@@ -28,6 +28,7 @@
             <label for="rating">Rating (1–10):</label><br />
             <input type="text" id="rating" name="rating" value="{{ filled.rating }}" required />
         </p>
+
         {% for title in all_classes %}
             <details>
                 <summary>Choose {{ title | lower }}</summary>
@@ -42,13 +43,11 @@
                 {% endfor %}
             </details>
         {% endfor %}
+
         <p>
             <label for="review">Review (optional):</label><br />
             <textarea id="review" name="review" rows="5" cols="40">{{ filled.review or '' }}</textarea>
         </p>
-        <input type="hidden" name="review_id" value="{{ review_id }}" />
         <input type="submit" value="Apply changes" />
     </form>
-</body>
-
-</html>
+{% endblock %}

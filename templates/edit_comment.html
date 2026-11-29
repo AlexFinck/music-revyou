@@ -1,15 +1,12 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-    <title>Edit comment</title>
-</head>
+{% block title %}Edit comment{% endblock %}
 
-<body>
-    <h1>Edit comment</h1>
+{% block content %}
+    <h2>Edit comment</h2>
 
     {% for message in get_flashed_messages(category_filter=["comment"]) %}
-        <p>{{ message }}</p>
+        <p class="info">{{ message }}</p>
     {% endfor %}
 
     <form action="{{ url_for('edit_comment', comment_id=comment.id, from_profile=request.args.get('from_profile')) }}" method="post">
@@ -23,6 +20,4 @@
     </form>
 
     <p><a href="{{ url_for('show_review', review_id=comment.review_id, from_profile=request.args.get('from_profile'), _anchor='comments') }}">Return</a></p>
-</body>
-
-</html>
+{% endblock %}

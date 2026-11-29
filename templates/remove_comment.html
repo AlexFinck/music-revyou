@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-    <title>Remove comment</title>
-</head>
+{% block title %}Remove comment{% endblock %}
 
-<body>
-    <h1>Remove comment</h1>
+{% block content %}
+    <h2>Remove comment</h2>
     <p>{{ comment.body }}</p>
     <p>Are you sure you want to remove this comment?</p>
 
@@ -15,6 +12,4 @@
         <input type="submit" name="remove" value="Remove comment" />
         <input type="submit" name="back" value="Return" />
     </form>
-</body>
-
-</html>
+{% endblock %}

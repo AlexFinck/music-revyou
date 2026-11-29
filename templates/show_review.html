@@ -1,40 +1,34 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-    <title>{{ review.album_title }}</title>
-</head>
+{% block title %}{{ review.album_title }}{% endblock %}
 
-<body>
-    <h1>{{ review.album_title }}</h1>
+{% block content %}
+    <h2>{{ review.album_title }}</h2>
+
     {% for message in get_flashed_messages(category_filter=["review"]) %}
-        <p>{{ message }}</p>
+        <p class="info">{{ message }}</p>
     {% endfor %}
-    {% if session.user_id == review.user_id %}
-    <p>
-        <a href="/edit_review/{{ review.id }}">Edit</a>
-        <a href="{{ url_for('remove_review', review_id=review.id, from_profile=request.args.get('from_profile')) }}">Remove</a>
-    </p>
+
+    {% if session.get("user_id") == review.user_id %}
+        <p>
+            <a href="/edit_review/{{ review.id }}">Edit</a>
+            <a href="{{ url_for('remove_review', review_id=review.id, from_profile=request.args.get('from_profile')) }}">Remove</a>
+        </p>
     {% endif %}
-    <p>
-        Artist: {{ review.artist }}
-    </p>
-    <p>
-        Release year: {{ review.release_year }}
-    </p>
-    <p>
-        Rating (1-10): {{ review.rating }}/10
-    </p>
+
+    <p>Artist: {{ review.artist }}</p>
+    <p>Release year: {{ review.release_year }}</p>
+    <p>Rating (1-10): {{ review.rating }}/10</p>
+
     {% for title, choices in classes | groupby("title") %}
         <p>{{ title }}: {{ choices | map(attribute="value") | join(", ") }}</p>
     {% endfor %}
-    <p>
-        Review: {{ review.review }}
-    </p>
-    <p>
-        Reviewed by:<a href="/user/{{review.user_id}}"> {{ review.username }} </a>
-    </p>
-    <h2 id="comments">Comments</h2>
+
+    <p>Review: {{ review.review }}</p>
+    <p>Reviewed by: <a href="/user/{{ review.user_id }}">{{ review.username }}</a></p>
+
+    <h3 id="comments">Comments</h3>
+
     {% if comments %}
         <ul>
             {% for comment in comments %}
@@ -53,10 +47,10 @@
     {% endif %}
 
     {% if session.get("user_id") is not none %}
-        <h2>New comment</h2>
+        <h3>New comment</h3>
 
         {% for message in get_flashed_messages(category_filter=["comment"]) %}
-            <p>{{ message }}</p>
+            <p class="info">{{ message }}</p>
         {% endfor %}
 
         <form action="/create_comment" method="post">
@@ -66,7 +60,7 @@
             <p>
                 <label for="comment">Comment:</label><br />
                 <textarea id="comment" name="comment" rows="3" cols="40"
-                      maxlength="500" required></textarea>
+                          maxlength="500" required></textarea>
             </p>
 
             <input type="submit" value="Post comment" />
@@ -74,6 +68,7 @@
     {% else %}
         <p><a href="{{ url_for('login', review_id=review.id) }}">Log in to comment</a></p>
     {% endif %}
+
     <p>
         {% if session.get("user_id") == review.user_id and request.args.get("from_profile") == "1" %}
             <a href="{{ url_for('show_user', user_id=review.user_id) }}">Back to my profile</a>
@@ -81,6 +76,4 @@
             <a href="{{ url_for('index') }}">Back to homepage</a>
         {% endif %}
     </p>
-</body>
-
-</html>
+{% endblock %}
