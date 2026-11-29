@@ -351,20 +351,26 @@ def create():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
-        return render_template("login.html")
+        review_id = request.args.get("review_id", type=int)
+        return render_template("login.html", review_id=review_id)
 
     username = request.form["username"]
     password = request.form["password"]
+    review_id = request.form.get("review_id", type=int)      
     user_id = users.check_login(username, password)
 
     if user_id is None:
         flash("Wrong username or password")
-        return redirect("/login")
+        return render_template("login.html", review_id=review_id, username=username)
 
     session["user_id"] = user_id
     session["username"] = username
     session["csrf_token"] = token_hex(16)
-    return redirect("/")
+
+    if review_id is not None and reviews.get_review(str(review_id)) is not None:
+        return redirect(url_for("show_review", review_id=review_id, _anchor="comments"))
+    
+    return redirect(url_for("index"))
 
 @app.route("/logout", methods=["POST"])
 def logout():

@@ -14,7 +14,8 @@
 
   {% if session.user_id %}
   <p>
-    Logged in with username {{ session.username }}, your id-number is {{ session.user_id }}
+    Signed in as {{ session.username }}.
+    <a href="{{ url_for('show_user', user_id=session.user_id) }}">My profile</a>
   </p>
   <form action="/logout" method="post">
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
