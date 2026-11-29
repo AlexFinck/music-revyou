@@ -9,26 +9,25 @@
     {% for message in get_flashed_messages() %}
         <p>{{ message }}</p>
     {% endfor %}
-
     <form action="/submit_review" method="post">
-        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />        
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
         <h1>New review</h1>
 
         <p>
             Album title: <br />
-            <input type="text" name="album_title" maxlength="200" required/>
+            <input type="text" name="album_title" maxlength="200" value="{{ filled.album_title }}" required />
         </p>
         <p>
             Artist: <br />
-            <input type="text" name="artist" maxlength="200" required/>
+            <input type="text" name="artist" maxlength="200" value="{{ filled.artist }}" required />
         </p>
         <p>
             Release year: <br />
-            <input type="text" name="release_year" required/>
+            <input type="text" name="release_year" value="{{ filled.release_year }}" required />
         </p>
         <p>
             Rating (1-10): <br />
-            <input type="text" name="rating" required />
+            <input type="text" name="rating" value="{{ filled.rating }}" required />
         </p>
         {% for title in classes %}
             <details>
@@ -36,7 +35,8 @@
                 {% for option in classes[title] %}
                     <div>
                         <label>
-                            <input type="checkbox" name="classes" value="{{ title }}:{{ option }}" />
+                            {% set value = title ~ ":" ~ option %}
+                            <input type="checkbox" name="classes" value="{{ value }}"{% if value in selected_classes %} checked{% endif %} />
                             {{ option }}
                         </label>
                     </div>
@@ -45,7 +45,7 @@
         {% endfor %}
         <p>
             Review (optional): <br />
-            <textarea name="review" rows="5" cols="40"></textarea>
+            <textarea name="review" rows="5" cols="40">{{ filled.review or '' }}</textarea>
         </p>
         <input type="submit" value="Submit review" />
     </form>

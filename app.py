@@ -138,7 +138,7 @@ def require_login():
 def new_review():
     require_login()
     classes = reviews.get_all_classes()
-    return render_template("new_review.html", classes=classes)
+    return render_template("new_review.html", classes=classes, filled={}, selected_classes=[])
 
 @app.route("/submit_review", methods=["POST"])
 def submit_review():
@@ -150,17 +150,18 @@ def submit_review():
     rating = request.form["rating"]
     review = request.form["review"]
 
-    classes = [
-        entry.split(":", 1)
-        for entry in request.form.getlist("classes")
-        if entry
-    ]
+    selected_classes = request.form.getlist("classes")
+    classes = [entry.split(":", 1) for entry in selected_classes if entry]
 
     error = validate_review(album_title, artist, release_year, rating, review, classes)
     if error:
         flash(error)
-        return redirect("/new_review")
-
+        return render_template(
+            "new_review.html",
+            classes=reviews.get_all_classes(),
+            filled=request.form,
+            selected_classes=selected_classes,
+        )
     release_year = int(release_year)
     rating = int(rating)
 
@@ -178,17 +179,16 @@ def edit_review(review_id):
     if session.get("user_id") != review["user_id"]:
         abort(403)
 
-    all_classes = reviews.get_all_classes()
-    classes = {title: [] for title in all_classes}
-
-    for entry in reviews.get_classes(review_id):
-        classes.setdefault(entry["title"], []).append(entry["value"])
-
+    selected_classes = [
+        f"{entry['title']}:{entry['value']}"
+        for entry in reviews.get_classes(review_id)
+    ]
     return render_template(
         "edit_review.html",
-        review=review,
-        classes=classes,
-        all_classes=all_classes,
+        review_id=review_id,
+        all_classes=reviews.get_all_classes(),
+        filled=review,
+        selected_classes=selected_classes,
     )
 
 
@@ -239,16 +239,19 @@ def update_review():
     rating = request.form["rating"]
     review = request.form["review"]
 
-    classes = [
-        entry.split(":", 1)
-        for entry in request.form.getlist("classes")
-        if entry
-    ]
+    selected_classes = request.form.getlist("classes")
+    classes = [entry.split(":", 1) for entry in selected_classes if entry]
 
     error = validate_review(album_title, artist, release_year, rating, review, classes)
     if error:
         flash(error)
-        return redirect("/edit_review/" + str(review_id))
+        return render_template(
+            "edit_review.html",
+            review_id=review_id,
+            all_classes=reviews.get_all_classes(),
+            filled=request.form,
+            selected_classes=selected_classes,
+        )
 
     release_year = int(release_year)
     rating = int(rating)
