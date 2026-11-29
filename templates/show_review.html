@@ -24,7 +24,7 @@
         <p>{{ title }}: {{ choices | map(attribute="value") | join(", ") }}</p>
     {% endfor %}
 
-    <p>Review: {{ review.review }}</p>
+    <p>Review: {{ (review.review or '') | show_lines }}</p>
     <p>Reviewed by: <a href="/user/{{ review.user_id }}">{{ review.username }}</a></p>
 
     <h3 id="comments">Comments</h3>
@@ -33,7 +33,7 @@
         <ul>
             {% for comment in comments %}
                 <li>
-                    {{ comment.body }},
+                    {{ comment.body | show_lines }},
                     <a href="/user/{{ comment.user_id }}">{{ comment.username }}</a>
                     {% if session.get("user_id") == comment.user_id %}
                         <a href="{{ url_for('edit_comment', comment_id=comment.id, from_profile=request.args.get('from_profile')) }}">Edit comment</a>

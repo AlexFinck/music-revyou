@@ -22,6 +22,7 @@ header {
   background-color: white;
   padding: 1em;
   margin: 0.5em 0;
+  overflow-wrap: anywhere;
 }
 
 h1, h2 {
