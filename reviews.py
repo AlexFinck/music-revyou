@@ -30,8 +30,9 @@ def get_classes(review_id):
     return db.query(sql, [review_id])
 
 def get_reviews():
-    sql = "SELECT id, album_title, artist, rating FROM reviews ORDER BY id DESC"
-
+    sql = """SELECT r.id, r.album_title, r.artist, r.rating, r.user_id, u.username
+             FROM reviews r JOIN users u ON r.user_id = u.id
+             ORDER BY r.id DESC"""
     return db.query(sql)
 
 def get_review(review_id):

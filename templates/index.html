@@ -14,10 +14,14 @@
   {% endif %}
 
   {% for review in reviews %}
-    <div class="review-card">
-      <p><a href="{{ url_for('show_review', review_id=review.id) }}">{{ review.album_title }}</a></p>
-      <p>{{ review.artist }} · {{ review.rating }}/10</p>
-    </div>
+    <article class="review-card">
+      <div class="review-card-heading">
+        <h3>Album: <a href="{{ url_for('show_review', review_id=review.id) }}">{{ review.album_title }}</a></h3>
+        <span class="review-card-rating">{{ review.rating }}/10</span>
+      </div>
+      <p><strong>Artist:</strong> {{ review.artist }}</p>
+      <p>Reviewed by <a href="{{ url_for('show_user', user_id=review.user_id) }}">{{ review.username }}</a></p>
+    </article>
   {% else %}
     <p>No reviews yet.</p>
   {% endfor %}

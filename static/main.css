@@ -30,9 +30,36 @@ h1, h2 {
 }
 
 .review-card {
-  border: 2px solid black;
-  margin: 1em;
-  padding: 0.2em 0.5em;
+  margin: 0.75rem 0;
+  padding: 1rem;
+  border: 1px solid #bacbd7;
+  border-radius: 0.5rem;
+  background-color: #f8fafc;
+}
+
+.review-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.review-card h3,
+.review-card p {
+  margin: 0;
+}
+
+.review-card p {
+  margin-top: 0.5rem;
+}
+
+.review-card-rating {
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.25rem;
+  background-color: #dcebf3;
+  color: #173449;
+  font-weight: bold;
 }
 
 .info {
