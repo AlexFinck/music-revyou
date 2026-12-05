@@ -18,12 +18,12 @@
   {% endif %}
 
   <h3>Album reviews</h3>
-  <ul>
-    {% set from_profile = 1 if session.get("user_id") == user.id else none %}
-    {% for review in reviews %}
-      <li><a href="{{ url_for('show_review', review_id=review.id, from_profile=from_profile) }}">{{ review.album_title }}</a></li>
-    {% endfor %}
-  </ul>
+  {% set from_profile = 1 if session.get("user_id") == user.id else none %}
+  {% for review in reviews %}
+    {% include "review_card.html" %}
+  {% else %}
+    <p>No reviews yet.</p>
+  {% endfor %}
 
   <p><a href="/">Back to homepage</a></p>
 {% endblock %}

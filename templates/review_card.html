@@ -1,6 +1,6 @@
 <article class="review-card">
   <div class="review-card-heading">
-    <h3>Album: <a href="{{ url_for('show_review', review_id=review.id, search_query=query if request.endpoint == 'search_review' else none) }}">{{ review.album_title }}</a></h3>
+    <h3>Album: <a href="{{ url_for('show_review', review_id=review.id, from_profile=from_profile | default(none), search_query=query if request.endpoint == 'search_review' else none) }}">{{ review.album_title }}</a></h3>
     <span class="review-card-rating">{{ review.rating }}/10</span>
   </div>
   <p><strong>Artist:</strong> {{ review.artist }}</p>
