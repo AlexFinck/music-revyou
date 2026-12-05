@@ -1,16 +1,27 @@
 import sqlite3
-import markupsafe
-from flask import Flask
-from flask import url_for, abort, redirect, render_template, request, session, flash
-import config
-import users
-import reviews
 from datetime import date
 from secrets import compare_digest, token_hex
+
+import markupsafe
+from flask import (
+    Flask,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+
+import config
+import reviews
+import users
 
 
 app = Flask(__name__)
 app.secret_key = config.secret_key
+
 
 @app.template_filter()
 def show_lines(content):
@@ -18,10 +29,12 @@ def show_lines(content):
     content = content.replace("\n", "<br />")
     return markupsafe.Markup(content)
 
+
 @app.route("/")
 def index():
     all_reviews = reviews.get_reviews()
     return render_template("index.html", reviews=all_reviews)
+
 
 @app.route("/user/<int:user_id>")
 def show_user(user_id):
@@ -32,6 +45,7 @@ def show_user(user_id):
     user_reviews = reviews.get_reviews_by_user(user_id)
     return render_template("show_user.html", user=user, reviews=user_reviews)
 
+
 @app.route("/search_review")
 def search_review():
     query = request.args.get("query", "").strip()
@@ -39,7 +53,9 @@ def search_review():
     languages = request.args.getlist("language")
     classes = reviews.get_all_classes()
     searched = bool(query or genres or languages)
-    results = reviews.search_reviews(query, genres, languages) if searched else []
+    results = (
+        reviews.search_reviews(query, genres, languages) if searched else []
+    )
 
     return render_template(
         "search_review.html",
@@ -50,6 +66,7 @@ def search_review():
         searched=searched,
         results=results,
     )
+
 
 @app.route("/review/<int:review_id>")
 def show_review(review_id):
@@ -85,7 +102,10 @@ def create_comment():
                 abort(404)
             raise
 
-    return redirect(url_for("show_review", review_id=review_id, _anchor="comments"))
+    return redirect(
+        url_for("show_review", review_id=review_id, _anchor="comments")
+    )
+
 
 @app.route("/edit_comment/<int:comment_id>", methods=["GET", "POST"])
 def edit_comment(comment_id):
@@ -113,6 +133,7 @@ def edit_comment(comment_id):
 
     return render_template("edit_comment.html", comment=comment, body=body)
 
+
 @app.route("/remove_comment/<int:comment_id>", methods=["GET", "POST"])
 def remove_comment(comment_id):
     user_id = require_login()
@@ -135,11 +156,13 @@ def remove_comment(comment_id):
 
     return render_template("remove_comment.html", comment=comment)
 
+
 def check_csrf():
     token = session.get("csrf_token")
     submitted = request.form.get("csrf_token", "")
     if not token or not compare_digest(token.encode(), submitted.encode()):
         abort(403)
+
 
 def require_login():
     user_id = session.get("user_id")
@@ -147,11 +170,15 @@ def require_login():
         abort(403)
     return user_id
 
+
 @app.route("/new_review")
 def new_review():
     require_login()
     classes = reviews.get_all_classes()
-    return render_template("new_review.html", classes=classes, filled={}, selected_classes=[])
+    return render_template(
+        "new_review.html", classes=classes, filled={}, selected_classes=[]
+    )
+
 
 @app.route("/submit_review", methods=["POST"])
 def submit_review():
@@ -166,7 +193,9 @@ def submit_review():
     selected_classes = request.form.getlist("classes")
     classes = [entry.split(":", 1) for entry in selected_classes if entry]
 
-    error = validate_review(album_title, artist, release_year, rating, review, classes)
+    error = validate_review(
+        album_title, artist, release_year, rating, review, classes
+    )
     if error:
         flash(error)
         return render_template(
@@ -178,9 +207,12 @@ def submit_review():
     release_year = int(release_year)
     rating = int(rating)
 
-    reviews.add_review(album_title, artist, release_year, rating, review, user_id, classes)
+    reviews.add_review(
+        album_title, artist, release_year, rating, review, user_id, classes
+    )
     flash("Review posted.", "review")
     return redirect("/")
+
 
 @app.route("/edit_review/<int:review_id>")
 def edit_review(review_id):
@@ -230,8 +262,9 @@ def remove_review(review_id):
                 return redirect(url_for("show_user", user_id=user_id))
             return redirect(url_for("index"))
 
-        return redirect(url_for("show_review", review_id=review_id, from_profile=from_profile))
-
+        return redirect(
+            url_for("show_review", review_id=review_id, from_profile=from_profile)
+        )
 
 
 @app.route("/update_review", methods=["POST"])
@@ -256,7 +289,9 @@ def update_review():
     selected_classes = request.form.getlist("classes")
     classes = [entry.split(":", 1) for entry in selected_classes if entry]
 
-    error = validate_review(album_title, artist, release_year, rating, review, classes)
+    error = validate_review(
+        album_title, artist, release_year, rating, review, classes
+    )
     if error:
         flash(error)
         return render_template(
@@ -270,9 +305,12 @@ def update_review():
     release_year = int(release_year)
     rating = int(rating)
 
-    reviews.update_review(review_id, album_title, artist, release_year, rating, review, classes)
+    reviews.update_review(
+        review_id, album_title, artist, release_year, rating, review, classes
+    )
     flash("Review updated.", "review")
     return redirect("/review/" + str(review_id))
+
 
 def validate_review(album_title, artist, release_year, rating, review, classes):
     album_title = album_title.strip()
@@ -327,9 +365,11 @@ def validate_review(album_title, artist, release_year, rating, review, classes):
 
     return None
 
+
 @app.route("/register")
 def register():
     return render_template("register.html", filled={})
+
 
 @app.route("/create", methods=["POST"])
 def create():
@@ -344,7 +384,7 @@ def create():
 
     if len(username) > 16:
         flash("Username must be 16 characters or fewer.")
-        return render_template("register.html", filled=filled)    
+        return render_template("register.html", filled=filled)
 
     if not password1.strip() or not password2.strip():
         flash("Fill in both password fields.")
@@ -363,6 +403,7 @@ def create():
     flash("Account created successfully!")
     return redirect(url_for("login"))
 
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
@@ -371,21 +412,26 @@ def login():
 
     username = request.form["username"]
     password = request.form["password"]
-    review_id = request.form.get("review_id", type=int)      
+    review_id = request.form.get("review_id", type=int)
     user_id = users.check_login(username, password)
 
     if user_id is None:
         flash("Wrong username or password")
-        return render_template("login.html", review_id=review_id, username=username)
+        return render_template(
+            "login.html", review_id=review_id, username=username
+        )
 
     session["user_id"] = user_id
     session["username"] = username
     session["csrf_token"] = token_hex(16)
 
     if review_id is not None and reviews.get_review(str(review_id)) is not None:
-        return redirect(url_for("show_review", review_id=review_id, _anchor="comments"))
-    
+        return redirect(
+            url_for("show_review", review_id=review_id, _anchor="comments")
+        )
+
     return redirect(url_for("index"))
+
 
 @app.route("/logout", methods=["POST"])
 def logout():
@@ -393,4 +439,3 @@ def logout():
     check_csrf()
     session.clear()
     return redirect("/")
-
