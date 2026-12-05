@@ -24,6 +24,7 @@
   {% else %}
     <p>No reviews yet.</p>
   {% endfor %}
-
-  <p><a href="/">Back to homepage</a></p>
+  {% if request.args.get("search_query") %}
+    <p><a href="{{ url_for('search_review', query=request.args.get('search_query')) }}">Back to search results</a></p>
+  {% endif %}
 {% endblock %}

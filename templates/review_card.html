@@ -4,5 +4,5 @@
     <span class="review-card-rating">{{ review.rating }}/10</span>
   </div>
   <p><strong>Artist:</strong> {{ review.artist }}</p>
-  <p>Reviewed by <a href="{{ url_for('show_user', user_id=review.user_id) }}">{{ review.username }}</a></p>
+  <p>Reviewed by <a href="{{ url_for('show_user', user_id=review.user_id, search_query=query if request.endpoint == 'search_review' else none) }}">{{ review.username }}</a></p>
 </article>
