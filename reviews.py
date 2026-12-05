@@ -34,18 +34,16 @@ def _query_review_cards(sql, params=()):
 
     return list(cards.values())
 
+
 def get_all_classes():
     sql = "SELECT title, value FROM classes ORDER BY id"
-    result = db.query(sql)
-
     classes = {}
-    for title, value in result:
-        classes[title] = []
 
-    for title, value in result:
-        classes[title].append(value)
+    for title, value in db.query(sql):
+        classes.setdefault(title, []).append(value)
 
     return classes
+
 
 def add_review(album_title, artist, release_year, rating, review, user_id, classes):
     sql = """INSERT INTO reviews
@@ -59,9 +57,11 @@ def add_review(album_title, artist, release_year, rating, review, user_id, class
     for title, value in classes:
         db.execute(sql, [review_id, title, value])
 
+
 def get_classes(review_id):
     sql = "SELECT title, value FROM review_classes WHERE review_id = ?"
     return db.query(sql, [review_id])
+
 
 def get_reviews():
     return _query_review_cards(REVIEW_CARD_SQL)
@@ -70,6 +70,7 @@ def get_reviews():
 def get_reviews_by_user(user_id):
     sql = REVIEW_CARD_SQL + " WHERE r.user_id = ?"
     return _query_review_cards(sql, [user_id])
+
 
 def get_review(review_id):
     sql = """SELECT
@@ -87,6 +88,7 @@ def get_review(review_id):
     result = db.query(sql, [review_id])
     return result[0] if result else None
 
+
 def update_review(review_id, album_title, artist, release_year, rating, review, classes):
     connection = db.get_connection()
 
@@ -95,7 +97,9 @@ def update_review(review_id, album_title, artist, release_year, rating, review, 
             sql = """UPDATE reviews
                      SET album_title = ?, artist = ?, release_year = ?, rating = ?, review = ?
                      WHERE id = ?"""
-            connection.execute(sql, [album_title, artist, release_year, rating, review, review_id])
+            connection.execute(
+                sql, [album_title, artist, release_year, rating, review, review_id]
+            )
 
             sql = "DELETE FROM review_classes WHERE review_id = ?"
             connection.execute(sql, [review_id])
@@ -106,9 +110,11 @@ def update_review(review_id, album_title, artist, release_year, rating, review, 
     finally:
         connection.close()
 
+
 def remove_review(review_id, user_id):
     sql = """DELETE FROM reviews WHERE id = ? AND user_id = ?"""
     db.execute(sql, [review_id, user_id])
+
 
 def search_reviews(query, genres=(), languages=()):
     sql = REVIEW_CARD_SQL + " WHERE (r.album_title LIKE ? OR r.artist LIKE ?)"
@@ -128,7 +134,8 @@ def search_reviews(query, genres=(), languages=()):
             params.extend(values)
 
     return _query_review_cards(sql, params)
-    
+
+
 def add_comment(review_id, user_id, body):
     sql = "INSERT INTO comments (review_id, user_id, body) VALUES (?, ?, ?)"
     db.execute(sql, [review_id, user_id, body])
@@ -141,14 +148,17 @@ def get_comments(review_id):
              ORDER BY comments.id DESC"""
     return db.query(sql, [review_id])
 
+
 def get_comment(comment_id):
     sql = "SELECT id, review_id, user_id, body FROM comments WHERE id = ?"
     result = db.query(sql, [comment_id])
     return result[0] if result else None
 
+
 def update_comment(comment_id, user_id, body):
     sql = "UPDATE comments SET body = ? WHERE id = ? AND user_id = ?"
     db.execute(sql, [body, comment_id, user_id])
+
 
 def remove_comment(comment_id, user_id):
     sql = "DELETE FROM comments WHERE id = ? AND user_id = ?"
