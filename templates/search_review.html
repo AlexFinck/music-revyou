@@ -32,7 +32,12 @@
             {% endfor %}
         </div>
 
+    <div class="form-actions">
         <button type="submit">Search</button>
+        {% if searched %}
+            <a href="{{ url_for('search_review') }}">Clear search</a>
+        {% endif %}
+    </div>
     </form>
 
     {% if searched %}
