@@ -3,13 +3,13 @@
 {% block title %}Remove review{% endblock %}
 
 {% block content %}
-    <h2>Review removal</h2>
-    <p>Review: {{ review.album_title }}</p>
-    <p>Are you sure you want to remove this review?</p>
+    <h2>Remove review?</h2>
+    <p>Are you sure you want to remove your review of <strong>{{ review.album_title }}</strong>?</p>
+    <p>This also removes its comments and can’t be undone.</p>
 
     <form action="{{ url_for('remove_review', review_id=review.id, from_profile=request.args.get('from_profile')) }}" method="post">
         <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-        <input type="submit" name="remove" value="Remove review" />
-        <input type="submit" name="back" value="Return" />
+        <button type="submit" name="back" value="1">Cancel</button>
+        <button type="submit" name="remove" value="1">Remove review</button>
     </form>
 {% endblock %}

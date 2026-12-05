@@ -3,13 +3,13 @@
 {% block title %}Remove comment{% endblock %}
 
 {% block content %}
-    <h2>Remove comment</h2>
-    <p>{{ comment.body }}</p>
-    <p>Are you sure you want to remove this comment?</p>
+    <h2>Remove comment?</h2>
+    <p>Are you sure you want to remove this comment? This can’t be undone.</p>
+    <blockquote>{{ comment.body | show_lines }}</blockquote>
 
     <form action="{{ url_for('remove_comment', comment_id=comment.id, from_profile=request.args.get('from_profile')) }}" method="post">
         <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-        <input type="submit" name="remove" value="Remove comment" />
-        <input type="submit" name="back" value="Return" />
+        <button type="submit" name="back" value="1">Cancel</button>
+        <button type="submit" name="remove" value="1">Remove comment</button>
     </form>
 {% endblock %}
