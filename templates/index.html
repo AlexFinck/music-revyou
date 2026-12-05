@@ -9,10 +9,6 @@
     <p class="info">{{ message }}</p>
   {% endfor %}
 
-  {% if session.get("user_id") is not none %}
-    <p>Signed in as {{ session.username }}.</p>
-  {% endif %}
-
   {% for review in reviews %}
     {% include "review_card.html" %}
   {% else %}

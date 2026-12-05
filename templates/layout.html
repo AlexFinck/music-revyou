@@ -11,6 +11,9 @@
 <body>
   <header class="header">
     <h1>Music-revyou</h1>
+    {% if session.get("user_id") is not none %}
+      <p class="header-status">Logged in as {{ session.username }}</p>
+    {% endif %}
   </header>
 
   <div class="nav">
