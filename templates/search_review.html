@@ -11,19 +11,26 @@
             <input type="text" id="query" name="query" value="{{ query }}" />
         </p>
 
-        {% for title, selected in [("Genre", genres), ("Language", languages)] %}
-            <details>
-                <summary>{{ title }}{% if selected %}: {{ selected | join(", ") }}{% endif %}</summary>
-                {% for option in classes.get(title, []) %}
-                    <div>
-                        <label>
-                            <input type="checkbox" name="{{ title | lower }}" value="{{ option }}"{% if option in selected %} checked{% endif %} />
-                            {{ option }}
-                        </label>
-                    </div>
-                {% endfor %}
-            </details>
-        {% endfor %}
+        <h3>Filters</h3>
+
+        <div class="search-filters">
+            {% for title, selected in [("Genre", genres), ("Language", languages)] %}
+                <details>
+                    <summary>
+                        {{ title }}{% if selected %}: {{ selected | join(", ") }}{% endif %}
+                    </summary>
+                    {% for option in classes.get(title, []) %}
+                        <div>
+                            <label>
+                                <input type="checkbox" name="{{ title | lower }}"
+                                       value="{{ option }}"{% if option in selected %} checked{% endif %} />
+                                {{ option }}
+                            </label>
+                        </div>
+                    {% endfor %}
+                </details>
+            {% endfor %}
+        </div>
 
         <button type="submit">Search</button>
     </form>
