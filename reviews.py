@@ -46,16 +46,23 @@ def get_all_classes():
 
 
 def add_review(album_title, artist, release_year, rating, review, user_id, classes):
-    sql = """INSERT INTO reviews
-    (album_title, artist, release_year, rating, review, user_id)
-    VALUES (?, ?, ?, ?, ?, ?)"""
-    db.execute(sql, [album_title, artist, release_year, rating, review, user_id])
+    connection = db.get_connection()
+    try:
+        with connection:
+            sql = """INSERT INTO reviews
+                     (album_title, artist, release_year, rating, review, user_id)
+                     VALUES (?, ?, ?, ?, ?, ?)"""
+            cursor = connection.execute(
+                sql, [album_title, artist, release_year, rating, review, user_id]
+            )
+            review_id = cursor.lastrowid
 
-    review_id = db.last_insert_id()
-
-    sql = "INSERT INTO review_classes (review_id, title, value) VALUES (?, ?, ?)"
-    for title, value in classes:
-        db.execute(sql, [review_id, title, value])
+            sql = "INSERT INTO review_classes (review_id, title, value) VALUES (?, ?, ?)"
+            connection.executemany(
+                sql, [(review_id, title, value) for title, value in classes]
+            )
+    finally:
+        connection.close()
 
 
 def get_classes(review_id):
