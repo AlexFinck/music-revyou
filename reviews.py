@@ -74,13 +74,27 @@ def remove_review(review_id, user_id):
     sql = """DELETE FROM reviews WHERE id = ? AND user_id = ?"""
     db.execute(sql, [review_id, user_id])
 
-def search_reviews(query):
+def search_reviews(query, genres=(), languages=()):
     sql = """SELECT r.id, r.album_title, r.artist, r.rating, r.user_id, u.username
              FROM reviews r JOIN users u ON r.user_id = u.id
-             WHERE r.album_title LIKE ? OR r.artist LIKE ?
-             ORDER BY r.id DESC"""
+             WHERE (r.album_title LIKE ? OR r.artist LIKE ?)"""
     like = "%" + query + "%"
-    return db.query(sql, [like, like])
+    params = [like, like]
+
+    for title, values in (("Genre", genres), ("Language", languages)):
+        if values:
+            placeholders = ", ".join("?" for _ in values)
+            sql += f"""
+                AND EXISTS (
+                    SELECT 1 FROM review_classes c
+                    WHERE c.review_id = r.id AND c.title = ?
+                      AND c.value IN ({placeholders})
+                )"""
+            params.append(title)
+            params.extend(values)
+
+    sql += " ORDER BY r.id DESC"
+    return db.query(sql, params)
     
 def add_comment(review_id, user_id, body):
     sql = "INSERT INTO comments (review_id, user_id, body) VALUES (?, ?, ?)"

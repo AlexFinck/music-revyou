@@ -23,7 +23,7 @@
     <p><strong>Release year:</strong> {{ review.release_year }}</p>
     <p>
         <strong>Reviewed by:</strong>
-        <a href="{{ url_for('show_user', user_id=review.user_id, search_query=request.args.get('search_query')) }}">{{ review.username }}</a>
+        <a href="{{ url_for('show_user', user_id=review.user_id, search_query=request.args.get('search_query'), search_genre=request.args.getlist('search_genre'), search_language=request.args.getlist('search_language')) }}">{{ review.username }}</a>
     </p>
 
     {% for title, choices in classes | groupby("title") %}
@@ -31,7 +31,8 @@
     {% endfor %}
 
     <h3>Review</h3>
-    <p>{{ (review.review or "No written review.") | show_lines }}</p>   
+    <p>{{ (review.review or "No written review.") | show_lines }}</p>
+
     <h3 id="comments">Comments</h3>
 
     {% for comment in comments %}
@@ -74,7 +75,8 @@
     {% else %}
         <p><a href="{{ url_for('login', review_id=review.id) }}">Log in to comment</a></p>
     {% endif %}
-    {% if request.args.get("search_query") %}
-        <p><a href="{{ url_for('search_review', query=request.args.get('search_query')) }}">Back to search results</a></p>
+
+    {% if request.args.get("search_query") or request.args.getlist("search_genre") or request.args.getlist("search_language") %}
+        <p><a href="{{ url_for('search_review', query=request.args.get('search_query'), genre=request.args.getlist('search_genre'), language=request.args.getlist('search_language')) }}">Back to search results</a></p>
     {% endif %}
 {% endblock %}

@@ -34,16 +34,22 @@ def show_user(user_id):
 
 @app.route("/search_review")
 def search_review():
-    query = request.args.get("query")
+    query = request.args.get("query", "").strip()
+    genres = request.args.getlist("genre")
+    languages = request.args.getlist("language")
+    classes = reviews.get_all_classes()
+    searched = bool(query or genres or languages)
+    results = reviews.search_reviews(query, genres, languages) if searched else []
 
-    if query:
-        results = reviews.search_reviews(query)
-
-    else:
-        query = ""
-        results = []
-
-    return render_template("search_review.html", query=query, results=results)
+    return render_template(
+        "search_review.html",
+        query=query,
+        genres=genres,
+        languages=languages,
+        classes=classes,
+        searched=searched,
+        results=results,
+    )
 
 @app.route("/review/<int:review_id>")
 def show_review(review_id):

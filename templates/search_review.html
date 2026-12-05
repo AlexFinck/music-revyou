@@ -10,10 +10,25 @@
             <label for="query">Album title or artist:</label><br />
             <input type="text" id="query" name="query" value="{{ query }}" />
         </p>
+
+        {% for title, selected in [("Genre", genres), ("Language", languages)] %}
+            <details{% if selected %} open{% endif %}>
+                <summary>Choose {{ title | lower }}</summary>
+                {% for option in classes.get(title, []) %}
+                    <div>
+                        <label>
+                            <input type="checkbox" name="{{ title | lower }}" value="{{ option }}"{% if option in selected %} checked{% endif %} />
+                            {{ option }}
+                        </label>
+                    </div>
+                {% endfor %}
+            </details>
+        {% endfor %}
+
         <button type="submit">Search</button>
     </form>
 
-    {% if query %}
+    {% if searched %}
         <section aria-label="Search results">
             {% for review in results %}
                 {% include "review_card.html" %}
