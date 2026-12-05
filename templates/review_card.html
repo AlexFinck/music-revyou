@@ -1,15 +1,43 @@
 {% set search = {} %}
 {% if request.endpoint == "search_review" %}
-  {% set search = {"search_query": query or none, "search_genre": genres, "search_language": languages} %}
+  {% set search = {
+    "search_query": query or none,
+    "search_genre": genres,
+    "search_language": languages
+  } %}
 {% elif request.endpoint == "show_user" %}
-  {% set search = {"search_query": request.args.get("search_query"), "search_genre": request.args.getlist("search_genre"), "search_language": request.args.getlist("search_language")} %}
+  {% set search = {
+    "search_query": request.args.get("search_query"),
+    "search_genre": request.args.getlist("search_genre"),
+    "search_language": request.args.getlist("search_language")
+  } %}
 {% endif %}
 
 <article class="review-card">
   <div class="review-card-heading">
-    <h3>Album: <a href="{{ url_for('show_review', review_id=review.id, from_profile=from_profile | default(none), **search) }}">{{ review.album_title }}</a></h3>
+    <h3>
+      Album:
+      <a href="{{ url_for('show_review', review_id=review.id,
+                          from_profile=from_profile | default(none), **search) }}">
+        {{ review.album_title }}
+      </a>
+    </h3>
     <span class="review-card-rating">{{ review.rating }}/10</span>
   </div>
   <p><strong>Artist:</strong> {{ review.artist }}</p>
-  <p>Reviewed by <a href="{{ url_for('show_user', user_id=review.user_id, **search) }}">{{ review.username }}</a></p>
+
+  {% if review.genres %}
+    <p><strong>Genre:</strong> {{ review.genres | join(", ") }}</p>
+  {% endif %}
+
+  {% if review.excerpt %}
+    <p><strong>Written review:</strong> {{ review.excerpt }}</p>
+  {% endif %}
+
+  <p>
+    <strong>Reviewed by:</strong>
+    <a href="{{ url_for('show_user', user_id=review.user_id, **search) }}">
+      {{ review.username }}
+    </a>
+  </p>
 </article>

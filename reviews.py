@@ -1,5 +1,39 @@
 import db
 
+REVIEW_CARD_SQL = """
+    SELECT r.id, r.album_title, r.artist, r.rating, r.review,
+           r.user_id, u.username, c.value AS genre
+    FROM reviews r
+    JOIN users u ON u.id = r.user_id
+    LEFT JOIN review_classes c ON c.review_id = r.id AND c.title = 'Genre'
+"""
+
+
+def _query_review_cards(sql, params=()):
+    cards = {}
+    sql += " ORDER BY r.id DESC, c.value"
+
+    for row in db.query(sql, params):
+        review_id = row["id"]
+        if review_id not in cards:
+            card = dict(row)
+            excerpt = " ".join((card.pop("review") or "").split())
+            if len(excerpt) > 120:
+                words = excerpt[:120].rpartition(" ")[0]
+                excerpt = (words or excerpt[:119]) + "…"
+
+            card["excerpt"] = excerpt
+            card["genres"] = []
+            del card["genre"]
+            cards[review_id] = card
+
+        genre = row["genre"]
+        genres = cards[review_id]["genres"]
+        if genre is not None and genre not in genres:
+            genres.append(genre)
+
+    return list(cards.values())
+
 def get_all_classes():
     sql = "SELECT title, value FROM classes ORDER BY id"
     result = db.query(sql)
@@ -30,10 +64,12 @@ def get_classes(review_id):
     return db.query(sql, [review_id])
 
 def get_reviews():
-    sql = """SELECT r.id, r.album_title, r.artist, r.rating, r.user_id, u.username
-             FROM reviews r JOIN users u ON r.user_id = u.id
-             ORDER BY r.id DESC"""
-    return db.query(sql)
+    return _query_review_cards(REVIEW_CARD_SQL)
+
+
+def get_reviews_by_user(user_id):
+    sql = REVIEW_CARD_SQL + " WHERE r.user_id = ?"
+    return _query_review_cards(sql, [user_id])
 
 def get_review(review_id):
     sql = """SELECT
@@ -75,9 +111,7 @@ def remove_review(review_id, user_id):
     db.execute(sql, [review_id, user_id])
 
 def search_reviews(query, genres=(), languages=()):
-    sql = """SELECT r.id, r.album_title, r.artist, r.rating, r.user_id, u.username
-             FROM reviews r JOIN users u ON r.user_id = u.id
-             WHERE (r.album_title LIKE ? OR r.artist LIKE ?)"""
+    sql = REVIEW_CARD_SQL + " WHERE (r.album_title LIKE ? OR r.artist LIKE ?)"
     like = "%" + query + "%"
     params = [like, like]
 
@@ -93,8 +127,7 @@ def search_reviews(query, genres=(), languages=()):
             params.append(title)
             params.extend(values)
 
-    sql += " ORDER BY r.id DESC"
-    return db.query(sql, params)
+    return _query_review_cards(sql, params)
     
 def add_comment(review_id, user_id, body):
     sql = "INSERT INTO comments (review_id, user_id, body) VALUES (?, ?, ?)"

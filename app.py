@@ -29,7 +29,7 @@ def show_user(user_id):
     if user is None:
         abort(404)
 
-    user_reviews = users.get_reviews_by_user(user_id)
+    user_reviews = reviews.get_reviews_by_user(user_id)
     return render_template("show_user.html", user=user, reviews=user_reviews)
 
 @app.route("/search_review")

@@ -32,9 +32,3 @@ def get_user_by_id(user_id):
     result = db.query(sql, [user_id])
     return result[0] if result else None
 
-def get_reviews_by_user(user_id):
-    sql = """SELECT r.id, r.album_title, r.artist, r.rating, r.user_id, u.username
-             FROM reviews r JOIN users u ON r.user_id = u.id
-             WHERE r.user_id = ?
-             ORDER BY r.id DESC"""
-    return db.query(sql, [user_id])
