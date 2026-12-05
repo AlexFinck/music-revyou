@@ -21,7 +21,10 @@
 
     <p><strong>Artist:</strong> {{ review.artist }}</p>
     <p><strong>Release year:</strong> {{ review.release_year }}</p>
-    <p><strong>Reviewed by:</strong> <a href="{{ url_for('show_user', user_id=review.user_id) }}">{{ review.username }}</a></p>
+    <p>
+        <strong>Reviewed by:</strong>
+        <a href="{{ url_for('show_user', user_id=review.user_id, search_query=request.args.get('search_query')) }}">{{ review.username }}</a>
+    </p>
 
     {% for title, choices in classes | groupby("title") %}
         <p><strong>{{ title }}:</strong> {{ choices | map(attribute="value") | join(", ") }}</p>
@@ -71,20 +74,7 @@
     {% else %}
         <p><a href="{{ url_for('login', review_id=review.id) }}">Log in to comment</a></p>
     {% endif %}
-
-    <p>
-        {% if request.args.get("from_profile") == "1" %}
-            <a href="{{ url_for('show_user', user_id=review.user_id) }}">
-                {% if session.get("user_id") == review.user_id %}
-                    Back to my profile
-                {% else %}
-                    Back to {{ review.username }}’s profile
-                {% endif %}
-            </a>
-        {% elif request.args.get("search_query") %}
-            <a href="{{ url_for('search_review', query=request.args.get('search_query')) }}">Back to search results</a>
-        {% else %}
-            <a href="{{ url_for('index') }}">Back to homepage</a>
-        {% endif %}
-    </p>
+    {% if request.args.get("search_query") %}
+        <p><a href="{{ url_for('search_review', query=request.args.get('search_query')) }}">Back to search results</a></p>
+    {% endif %}
 {% endblock %}
