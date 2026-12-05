@@ -14,7 +14,8 @@
 
         <p>
             <label for="album_title">Album title:</label><br />
-            <input type="text" id="album_title" name="album_title" maxlength="200" value="{{ filled.album_title }}" required />
+            <input type="text" id="album_title" name="album_title" maxlength="200"
+                   value="{{ filled.album_title }}" required />
         </p>
         <p>
             <label for="artist">Artist:</label><br />
@@ -22,7 +23,8 @@
         </p>
         <p>
             <label for="release_year">Release year:</label><br />
-            <input type="text" id="release_year" name="release_year" value="{{ filled.release_year }}" required />
+            <input type="text" id="release_year" name="release_year"
+                   value="{{ filled.release_year }}" required />
         </p>
         <p>
             <label for="rating">Rating (1–10):</label><br />
@@ -36,7 +38,8 @@
                     <div>
                         <label>
                             {% set value = title ~ ":" ~ option %}
-                            <input type="checkbox" name="classes" value="{{ value }}"{% if value in selected_classes %} checked{% endif %} />
+                            <input type="checkbox" name="classes" value="{{ value }}"
+                                   {% if value in selected_classes %}checked{% endif %} />
                             {{ option }}
                         </label>
                     </div>
