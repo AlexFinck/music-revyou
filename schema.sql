@@ -11,7 +11,7 @@ CREATE TABLE reviews (
     release_year INTEGER NOT NULL,
     rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 10),
     review TEXT,
-    user_id INTEGER NOT NULL REFERENCES users
+    user_id INTEGER NOT NULL REFERENCES users(id)
 );
 
 CREATE TABLE classes (
