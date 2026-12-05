@@ -20,11 +20,14 @@ CREATE TABLE classes (
     value TEXT
 );
 
+CREATE UNIQUE INDEX classes_title_value ON classes(title, value);
+
 CREATE TABLE review_classes (
     id INTEGER PRIMARY KEY,
     review_id INTEGER NOT NULL REFERENCES reviews(id) ON DELETE CASCADE,
     title TEXT NOT NULL,
-    value TEXT NOT NULL
+    value TEXT NOT NULL,
+    FOREIGN KEY (title, value) REFERENCES classes(title, value)
 );
 
 CREATE TABLE IF NOT EXISTS comments (
