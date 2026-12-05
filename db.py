@@ -1,28 +1,32 @@
 import sqlite3
+
 from flask import g
 
-def get_connection():
-    con = sqlite3.connect("database.db")
-    con.execute("PRAGMA foreign_keys = ON")
-    con.row_factory = sqlite3.Row
-    return con
 
-def execute(sql, params=[]):
-    con = get_connection()
+def get_connection():
+    connection = sqlite3.connect("database.db")
+    connection.execute("PRAGMA foreign_keys = ON")
+    connection.row_factory = sqlite3.Row
+    return connection
+
+
+def execute(sql, params=()):
+    connection = get_connection()
     try:
-        result = con.execute(sql, params)
-        con.commit()
-        g.last_insert_id = result.lastrowid
+        cursor = connection.execute(sql, params)
+        connection.commit()
+        g.last_insert_id = cursor.lastrowid
     finally:
-        con.close()
+        connection.close()
+
 
 def last_insert_id():
     return g.last_insert_id
 
-def query(sql, params=[]):
-    con = get_connection()
+
+def query(sql, params=()):
+    connection = get_connection()
     try:
-        result = con.execute(sql, params).fetchall()
-        return result
+        return connection.execute(sql, params).fetchall()
     finally:
-        con.close()
+        connection.close()
