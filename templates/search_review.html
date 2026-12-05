@@ -23,7 +23,8 @@
                         <div>
                             <label>
                                 <input type="checkbox" name="{{ title | lower }}"
-                                       value="{{ option }}"{% if option in selected %} checked{% endif %} />
+                                       value="{{ option }}"
+                                       {% if option in selected %}checked{% endif %} />
                                 {{ option }}
                             </label>
                         </div>
@@ -32,12 +33,12 @@
             {% endfor %}
         </div>
 
-    <div class="form-actions">
-        <button type="submit">Search</button>
-        {% if searched %}
-            <a href="{{ url_for('search_review') }}">Clear search</a>
-        {% endif %}
-    </div>
+        <div class="form-actions">
+            <button type="submit">Search</button>
+            {% if searched %}
+                <a href="{{ url_for('search_review') }}">Clear search</a>
+            {% endif %}
+        </div>
     </form>
 
     {% if searched %}

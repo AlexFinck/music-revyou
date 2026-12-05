@@ -19,7 +19,10 @@
   <div class="nav">
     <nav aria-label="Main navigation">
       <ul>
-        <li><a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>Home</a></li>
+        <li>
+          <a href="{{ url_for('index') }}"
+             {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Home</a>
+        </li>
         <li><a href="{{ url_for('search_review') }}">Search reviews</a></li>
         {% if session.get("user_id") is not none %}
           <li><a href="{{ url_for('new_review') }}">New review</a></li>
