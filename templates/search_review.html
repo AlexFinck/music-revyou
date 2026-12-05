@@ -12,8 +12,8 @@
         </p>
 
         {% for title, selected in [("Genre", genres), ("Language", languages)] %}
-            <details{% if selected %} open{% endif %}>
-                <summary>Choose {{ title | lower }}</summary>
+            <details>
+                <summary>{{ title }}{% if selected %}: {{ selected | join(", ") }}{% endif %}</summary>
                 {% for option in classes.get(title, []) %}
                     <div>
                         <label>
