@@ -336,6 +336,10 @@ def create():
         flash("Enter a username.")
         return render_template("register.html", filled=filled)
 
+    if len(username) > 16:
+        flash("Username must be 16 characters or fewer.")
+        return render_template("register.html", filled=filled)    
+
     if not password1.strip() or not password2.strip():
         flash("Fill in both password fields.")
         return render_template("register.html", filled=filled)
