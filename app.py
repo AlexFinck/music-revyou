@@ -361,7 +361,7 @@ def create():
         return render_template("register.html", filled=filled)
 
     flash("Account created successfully!")
-    return redirect("/")
+    return redirect(url_for("login"))
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
