@@ -16,8 +16,9 @@
             <textarea id="comment" name="comment" rows="3" cols="40"
                       maxlength="500" required>{{ body }}</textarea>
         </p>
-        <input type="submit" value="Save changes" />
+        <p class="form-actions">
+            <a href="{{ url_for('show_review', review_id=comment.review_id, from_profile=request.args.get('from_profile'), _anchor='comments') }}">Cancel</a>
+            <button type="submit">Apply changes</button>
+        </p>
     </form>
-
-    <p><a href="{{ url_for('show_review', review_id=comment.review_id, from_profile=request.args.get('from_profile'), _anchor='comments') }}">Return</a></p>
 {% endblock %}

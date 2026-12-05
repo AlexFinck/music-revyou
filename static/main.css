@@ -139,3 +139,23 @@ nav button {
   text-decoration: underline;
   cursor: pointer;
 }
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.form-actions a,
+.form-actions button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid ButtonBorder;
+  border-radius: 0.2rem;
+  background-color: ButtonFace;
+  color: ButtonText;
+  font: 0.85rem sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
