@@ -25,7 +25,16 @@
     <p>No reviews yet.</p>
   {% endfor %}
 
-  {% if request.args.get("search_query") or request.args.getlist("search_genre") or request.args.getlist("search_language") %}
-    <p><a href="{{ url_for('search_review', query=request.args.get('search_query'), genre=request.args.getlist('search_genre'), language=request.args.getlist('search_language')) }}">Back to search results</a></p>
+  {% if request.args.get("search_query")
+     or request.args.getlist("search_genre")
+     or request.args.getlist("search_language") %}
+    <p>
+      <a href="{{ url_for(
+        'search_review',
+        query=request.args.get('search_query'),
+        genre=request.args.getlist('search_genre'),
+        language=request.args.getlist('search_language')
+      ) }}">Back to search results</a>
+    </p>
   {% endif %}
 {% endblock %}
