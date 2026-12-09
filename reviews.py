@@ -1,13 +1,18 @@
-
 import db
 
 REVIEW_CARD_SQL = """
     SELECT r.id, r.album_title, r.artist, r.rating, r.review,
            r.user_id, u.username,
-           GROUP_CONCAT(DISTINCT c.value) AS genres
+           GROUP_CONCAT(DISTINCT CASE
+               WHEN c.title = 'Genre' THEN c.value
+           END) AS genres,
+           GROUP_CONCAT(DISTINCT CASE
+               WHEN c.title = 'Language' THEN c.value
+           END) AS languages
     FROM reviews r
     JOIN users u ON u.id = r.user_id
-    LEFT JOIN review_classes c ON c.review_id = r.id AND c.title = 'Genre'
+    LEFT JOIN review_classes c ON c.review_id = r.id
+        AND c.title IN ('Genre', 'Language')
 """
 
 
@@ -24,8 +29,11 @@ def _query_review_cards(sql, params=()):
             excerpt = (words or excerpt[:119]) + "…"
 
         card["excerpt"] = excerpt
-        genres = card["genres"]
-        card["genres"] = sorted(genres.split(",")) if genres else []
+
+        for category in ("genres", "languages"):
+            values = card[category]
+            card[category] = sorted(values.split(",")) if values else []
+
         cards.append(card)
 
     return cards
@@ -66,7 +74,10 @@ def add_review(album_title, artist, release_year, rating, review,
 
 
 def get_classes(review_id):
-    sql = "SELECT title, value FROM review_classes WHERE review_id = ?"
+    sql = """SELECT title, value
+             FROM review_classes
+             WHERE review_id = ?
+             ORDER BY title, value"""
     return db.query(sql, [review_id])
 
 

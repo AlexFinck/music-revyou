@@ -30,6 +30,10 @@
     <p><strong>Genre:</strong> {{ review.genres | join(", ") }}</p>
   {% endif %}
 
+  {% if review.languages %}
+    <p><strong>Language:</strong> {{ review.languages | join(", ") }}</p>
+  {% endif %}
+
   {% if review.excerpt %}
     <p><strong>Written review:</strong> {{ review.excerpt }}</p>
   {% endif %}
