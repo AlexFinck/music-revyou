@@ -184,8 +184,8 @@ def new_review():
 def submit_review():
     user_id = require_login()
     check_csrf()
-    album_title = request.form["album_title"]
-    artist = request.form["artist"]
+    album_title = request.form["album_title"].strip()
+    artist = request.form["artist"].strip()
     release_year = request.form["release_year"]
     rating = request.form["rating"]
     review = request.form["review"]
@@ -280,8 +280,8 @@ def update_review():
     if session.get("user_id") != review["user_id"]:
         abort(403)
 
-    album_title = request.form["album_title"]
-    artist = request.form["artist"]
+    album_title = request.form["album_title"].strip()
+    artist = request.form["artist"].strip()
     release_year = request.form["release_year"]
     rating = request.form["rating"]
     review = request.form["review"]
@@ -360,6 +360,9 @@ def validate_review(album_title, artist, release_year, rating, review, classes):
     if not 1 <= rating <= 10:
         return "Rating must be between 1 and 10."
 
+    if len(review) > 5000:
+        return "Review must be 5000 characters or fewer."
+
     if len(review.split()) > 500:
         return "Review must be 500 words or fewer."
 
@@ -382,6 +385,10 @@ def create():
         flash("Enter a username.")
         return render_template("register.html", filled=filled)
 
+    if username != username.strip():
+        flash("Username cannot start or end with whitespace.")
+        return render_template("register.html", filled=filled)
+
     if len(username) > 16:
         flash("Username must be 16 characters or fewer.")
         return render_template("register.html", filled=filled)
@@ -390,13 +397,20 @@ def create():
         flash("Fill in both password fields.")
         return render_template("register.html", filled=filled)
 
+    if len(password1) > 64 or len(password2) > 64:
+        flash("Password must be 64 characters or fewer.")
+        return render_template("register.html", filled=filled)
+
     if password1 != password2:
         flash("The passwords don't match")
         return render_template("register.html", filled=filled)
 
     try:
         users.create_user(username, password1)
-    except sqlite3.IntegrityError:
+    except sqlite3.IntegrityError as error:
+        if error.sqlite_errorcode != sqlite3.SQLITE_CONSTRAINT_UNIQUE:
+            raise
+
         flash("Username already taken")
         return render_template("register.html", filled=filled)
 

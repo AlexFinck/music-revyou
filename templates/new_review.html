@@ -18,7 +18,8 @@
         </p>
         <p>
             <label for="artist">Artist:</label><br />
-            <input type="text" id="artist" name="artist" value="{{ filled.artist }}" required />
+            <input type="text" id="artist" name="artist" maxlength="200"
+                   value="{{ filled.artist }}" required />
         </p>
         <p>
             <label for="release_year">Release year:</label><br />
@@ -27,7 +28,8 @@
         </p>
         <p>
             <label for="rating">Rating (1–10):</label><br />
-            <input type="text" id="rating" name="rating" value="{{ filled.rating }}" required />
+            <input type="text" id="rating" name="rating"
+                   value="{{ filled.rating }}" required />
         </p>
 
         {% for title in classes %}
@@ -48,7 +50,8 @@
 
         <p>
             <label for="review">Review (optional):</label><br />
-            <textarea id="review" name="review" rows="5" cols="40">{{ filled.review or '' }}</textarea>
+            <textarea id="review" name="review" rows="5" cols="40"
+                      maxlength="5000">{{ filled.review or '' }}</textarea>
         </p>
         <input type="submit" value="Submit review" />
     </form>
