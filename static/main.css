@@ -1,15 +1,21 @@
 body {
+  box-sizing: border-box;
   margin: auto;
   max-width: 50em;
+  padding: 0 0.75rem;
   font-family: sans-serif;
-  background-color: lightblue;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  background-color: #f6f3ee;
+  color: #403345;
 }
 
 header {
-  background-color: black;
-  color: red;
-  padding: 1em;
-  margin: 0.5em 0;
+  background-color: #e8e0ec;
+  color: #403345;
+  padding: 1.25em;
+  margin: 0.75em 0;
+  border-radius: 0.35rem;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -20,34 +26,53 @@ header {
 .header-status {
   min-width: 0;
   margin: 0;
-  color: white;
-  font-size: 0.875rem;
+  color: #66596b;
+  font-size: 0.85rem;
   overflow-wrap: anywhere;
 }
 
 .nav {
-  background-color: lightgrey;
-  padding: 0.5em;
+  padding: 0.75em 0;
   margin: 0.5em 0;
+  border-bottom: 1px solid #d8cfd8;
 }
 
 .content {
-  background-color: white;
-  padding: 1em;
-  margin: 0.5em 0;
+  background-color: #fffdf9;
+  padding: 1.25em;
+  margin: 0.75em 0;
+  border-radius: 0.35rem;
   overflow-wrap: anywhere;
+}
+
+h1, h2, h3 {
+  font-family: Georgia, serif;
+  font-weight: normal;
 }
 
 h1, h2 {
   margin: 0;
 }
 
+h1 {
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+}
+
+a {
+  color: #705775;
+}
+
+a:hover {
+  color: #403345;
+}
+
 .review-card {
   margin: 0.75rem 0;
   padding: 1rem;
-  border: 1px solid #bacbd7;
-  border-radius: 0.5rem;
-  background-color: #f8fafc;
+  border: 1px solid #e1d9e2;
+  border-radius: 0.35rem;
+  background-color: #faf7f2;
 }
 
 .review-card-heading {
@@ -63,6 +88,10 @@ h1, h2 {
   margin: 0;
 }
 
+.review-card h3 {
+  font-size: 1.25rem;
+}
+
 .review-card p {
   margin-top: 0.5rem;
 }
@@ -70,8 +99,8 @@ h1, h2 {
 .review-card-rating {
   padding: 0.2rem 0.5rem;
   border-radius: 0.25rem;
-  background-color: #dcebf3;
-  color: #173449;
+  background-color: #dce8d9;
+  color: #354b37;
   font-weight: bold;
 }
 
@@ -80,7 +109,7 @@ h1, h2 {
 }
 
 .comment + .comment {
-  border-top: 1px solid #bacbd7;
+  border-top: 1px solid #e1d9e2;
 }
 
 .comment-author,
@@ -113,44 +142,48 @@ h1, h2 {
 }
 
 .info {
-  border: 2px solid black;
-  margin: 1em;
-  padding: 0.5em;
-  background-color: blue;
-  color: white;
-}
-
-nav {
-  text-align: center;
+  border: 1px solid #d8cfd8;
+  border-radius: 0.3rem;
+  margin: 1em 0;
+  padding: 0.65em;
+  background-color: #eee7f0;
+  color: #403345;
 }
 
 nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  list-style: none;
   padding: 0;
   margin: 0;
 }
 
-nav li {
-  display: inline-block;
-  padding: 0 1em;
+nav form {
   margin: 0;
 }
 
-nav li:not(:last-of-type) {
-  border-right: 1px solid black;
-}
-
-nav li:not(:first-of-type) {
-  margin-left: -0.25em;
+nav a,
+nav button {
+  color: #59465e;
+  font: inherit;
+  text-decoration: none;
 }
 
 nav button {
   padding: 0;
   border: 0;
   background: none;
-  color: LinkText;
-  font: inherit;
-  text-decoration: underline;
   cursor: pointer;
+}
+
+nav a:hover,
+nav button:hover {
+  background: none;
+  color: #403345;
+  text-decoration: underline;
 }
 
 .form-actions {
@@ -197,4 +230,14 @@ nav button {
 
 .search-filters > details > div {
     padding: 0.15rem 0.75rem;
+}
+
+@media (max-width: 30rem) {
+  .content {
+    padding: 1rem;
+  }
+
+  nav ul {
+    gap: 0.5rem 0.75rem;
+  }
 }
