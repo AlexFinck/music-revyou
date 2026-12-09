@@ -102,6 +102,8 @@ def create_comment():
                 abort(404)
             raise
 
+        flash("Comment posted.", "comment")
+
     return redirect(
         url_for("show_review", review_id=review_id, _anchor="comments")
     )
@@ -117,13 +119,18 @@ def edit_comment(comment_id):
         abort(403)
 
     body = comment["body"]
+
     if request.method == "POST":
         check_csrf()
-        body = request.form.get("comment", "").strip()
-        if not body or len(body) > 500:
+        body = request.form.get("comment", "")
+        cleaned_body = body.strip()
+
+        if not cleaned_body or len(cleaned_body) > 500:
             flash("Enter a comment between 1 and 500 characters.", "comment")
         else:
-            reviews.update_comment(comment_id, user_id, body)
+            reviews.update_comment(comment_id, user_id, cleaned_body)
+            flash("Comment updated.", "comment")
+
             return redirect(url_for(
                 "show_review",
                 review_id=comment["review_id"],
@@ -145,8 +152,11 @@ def remove_comment(comment_id):
 
     if request.method == "POST":
         check_csrf()
+
         if "remove" in request.form:
             reviews.remove_comment(comment_id, user_id)
+            flash("Comment removed.", "comment")
+
         return redirect(url_for(
             "show_review",
             review_id=comment["review_id"],

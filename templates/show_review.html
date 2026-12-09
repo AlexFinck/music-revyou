@@ -45,6 +45,10 @@
 
     <h3 id="comments">Comments</h3>
 
+    {% for message in get_flashed_messages(category_filter=["comment"]) %}
+        <p class="info">{{ message }}</p>
+    {% endfor %}
+
     {% for comment in comments %}
         <article class="comment">
             <p class="comment-author">
@@ -73,10 +77,6 @@
 
     {% if session.get("user_id") is not none %}
         <h3>New comment</h3>
-
-        {% for message in get_flashed_messages(category_filter=["comment"]) %}
-            <p class="info">{{ message }}</p>
-        {% endfor %}
 
         <form class="comment-form" action="/create_comment" method="post">
             <input type="hidden" name="review_id" value="{{ review.id }}" />
