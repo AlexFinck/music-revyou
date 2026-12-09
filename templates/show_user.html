@@ -9,12 +9,10 @@
     <p class="info">{{ message }}</p>
   {% endfor %}
 
-  {% set review_count = reviews | count %}
-  <p>Total reviews: {{ review_count }}</p>
+  <p>Total reviews: {{ user.review_count }}</p>
 
-  {% if review_count %}
-    {% set average_rating = (reviews | sum(attribute="rating")) / review_count %}
-    <p>Average rating: {{ "%.1f" | format(average_rating) }}/10</p>
+  {% if user.review_count %}
+    <p>Average rating: {{ "%.1f" | format(user.average_rating) }}/10</p>
   {% endif %}
 
   <h3>Album reviews</h3>

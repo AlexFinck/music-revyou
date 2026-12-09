@@ -13,7 +13,6 @@ def check_login(username, password):
     result = db.query(sql, [username])
     if not result:
         return None
-
     user = result[0]
     if check_password_hash(user["password_hash"], password):
         return user["id"]
@@ -22,6 +21,12 @@ def check_login(username, password):
 
 
 def get_user_by_id(user_id):
-    sql = "SELECT id, username FROM users WHERE id = ?"
+    sql = """SELECT u.id, u.username,
+                    COUNT(r.id) AS review_count,
+                    AVG(r.rating) AS average_rating
+             FROM users u
+             LEFT JOIN reviews r ON r.user_id = u.id
+             WHERE u.id = ?
+             GROUP BY u.id, u.username"""
     result = db.query(sql, [user_id])
     return result[0] if result else None
