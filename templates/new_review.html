@@ -7,7 +7,7 @@
         <p class="info">{{ message }}</p>
     {% endfor %}
 
-    <form action="/submit_review" method="post">
+    <form class="review-form" action="/submit_review" method="post">
         <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
         <h2>New review</h2>
 
@@ -51,11 +51,13 @@
         {% endfor %}
 
         <p>
-            <label for="review">
-                Review (optional, max. 500 words and 5000 characters):
-            </label><br />
+            <label for="review">Review (optional):</label><br />
             <textarea id="review" name="review" rows="5" cols="40"
-                      maxlength="5000">{{ filled.review or '' }}</textarea>
+                      maxlength="5000"
+                      aria-describedby="review-hint">{{ filled.review or '' }}</textarea>
+            <small class="form-hint" id="review-hint">
+                Max. 500 words and 5000 characters.
+            </small>
         </p>
         <p class="form-actions">
             <a href="{{ url_for('index') }}">Cancel</a>
