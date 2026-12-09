@@ -5,19 +5,20 @@ Music RevYou is a Flask web app for sharing and discovering album reviews. It st
 ## Features
 
 - Create an account and log in.
-- Post album reviews with the album title, artist, release year, a rating from 1 to 10, and optional review text.
+- Post album reviews containing album and artist names, release year, a rating from 1 to 10, and optional written opinions.
 - Edit or delete your own reviews.
-- Select one or more genres and languages for a review. The available choices are stored in the database.
-- Browse reviews and search by album title or artist. Filter results by genre and language.
-- Review cards show the rating, selected genres, and a short excerpt when there is a written review.
+- Classify albums using multiple genres and languages provided by the database.
+- Browse reviews, search by album title or artist, and filter by genre and language.
+- Review cards display ratings, selected genres and languages, and a short excerpt of the written review when available.
 - View user profiles with their reviews, total review count, and average rating.
-- Comment on your own reviews and other users’ reviews. Edit or delete your own comments.
+- Post comments on reviews and edit or delete your own comments.
+- Use the application on both desktop and mobile devices.
 
 ## Run locally
 
-Python 3.12 is recommended. You’ll also need Git and the `sqlite3` command-line tool.
+Python 3.12 is recommended. Git and the `sqlite3` command-line tool are also required.
 
-From a terminal on Linux or WSL, run these commands to set up a fresh copy:
+Run the following commands in a Linux or WSL terminal to install the application:
 
 ```bash
 git clone https://github.com/AlexFinck/music-revyou.git
@@ -30,13 +31,24 @@ sqlite3 database.db < init.sql
 flask run
 ```
 
-Open `http://127.0.0.1:5000` in your browser. Run the two SQLite commands once when setting up a fresh database. `schema.sql` creates the tables, and `init.sql` adds the genre and language options. On later runs, activate the virtual environment and run `flask run`.
+Open `http://127.0.0.1:5000` in your browser.
+
+The two SQLite commands are only needed when initializing a fresh database. `schema.sql` creates the database tables, while `init.sql` populates the available genre and language options.
+
+To start the application again, activate the virtual environment and run:
+
+```bash
+source venv/bin/activate
+flask run
+```
 
 ## Try it out
 
-1. Create an account and log in. Post an album review with a rating, some review text, two genres, and one language. Check that the review card shows its genres and an excerpt.
-2. Open **My profile** and check the review count and average rating. Edit the review's rating and confirm that the profile reflects the change.
-3. Log out, create a second account, and log in. In **Search reviews**, find the first account's review by album title or artist. Try searching again using one of its genres and its language.
-4. Open the review and use **Back to search results**. Check that the selected filters are still applied, then use **Clear search** to reset the form.
-5. Open the first account's review again and post a comment. Edit and remove your comment. The review's **Edit** and **Remove** links should be absent while using the second account.
-6. Log back in as the first account and remove the test review.
+1. Register an account and log in. Create a review with a rating, written text, two genres, and one language. Verify that the review card displays the selected classifications and a text excerpt.
+2. Open **My profile** and examine the review count and average rating. Change the review's rating and verify that the profile statistics update.
+3. Create a second account after logging out. Use **Search reviews** to find the original review by album title or artist. Try filtering by its genre and language.
+4. Open a search result and return using **Back to search results**. Verify that the filters are preserved. Reset them using **Clear search**.
+5. Post a comment on the first user's review. Edit and delete your comment. Verify that you cannot edit or remove the other user's review through the interface.
+6. Return to the first account and remove the test review.
+7. Try submitting a review with an invalid release year or rating. Check that the application rejects invalid input and provides feedback.
+8. Resize the browser window to a mobile width and verify that navigation, review cards and forms remain usable.
