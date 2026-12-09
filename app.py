@@ -248,23 +248,24 @@ def remove_review(review_id):
     if user_id != review["user_id"]:
         abort(403)
 
-    if request.method == "GET":
+    if request.method in ("HEAD", "GET"):
         return render_template("remove_review.html", review=review)
 
-    if request.method == "POST":
-        check_csrf()
-        from_profile = request.args.get("from_profile")
+    check_csrf()
+    from_profile = request.args.get("from_profile")
 
-        if "remove" in request.form:
-            reviews.remove_review(review_id, user_id)
-            flash("Review deleted.", "review")
-            if from_profile == "1":
-                return redirect(url_for("show_user", user_id=user_id))
-            return redirect(url_for("index"))
+    if "remove" in request.form:
+        reviews.remove_review(review_id, user_id)
+        flash("Review deleted.", "review")
 
-        return redirect(
-            url_for("show_review", review_id=review_id, from_profile=from_profile)
-        )
+        if from_profile == "1":
+            return redirect(url_for("show_user", user_id=user_id))
+
+        return redirect(url_for("index"))
+
+    return redirect(
+        url_for("show_review", review_id=review_id, from_profile=from_profile)
+    )
 
 
 @app.route("/update_review", methods=["POST"])
