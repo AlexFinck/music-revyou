@@ -23,18 +23,20 @@
         </p>
         <p>
             <label for="release_year">Release year:</label><br />
-            <input type="text" id="release_year" name="release_year"
+            <input type="number" id="release_year" name="release_year"
+                   min="1900" step="1"
                    value="{{ filled.release_year }}" required />
         </p>
         <p>
             <label for="rating">Rating (1–10):</label><br />
-            <input type="text" id="rating" name="rating"
+            <input type="number" id="rating" name="rating"
+                   min="1" max="10" step="1"
                    value="{{ filled.rating }}" required />
         </p>
 
         {% for title in classes %}
-            <details>
-                <summary>Choose {{ title | lower }}</summary>
+            <details{% if selected_classes %} open{% endif %}>
+                <summary>Choose {{ title | lower }} (optional)</summary>
                 {% for option in classes[title] %}
                     <div>
                         <label>
@@ -49,10 +51,15 @@
         {% endfor %}
 
         <p>
-            <label for="review">Review (optional):</label><br />
+            <label for="review">
+                Review (optional, max. 500 words and 5000 characters):
+            </label><br />
             <textarea id="review" name="review" rows="5" cols="40"
                       maxlength="5000">{{ filled.review or '' }}</textarea>
         </p>
-        <input type="submit" value="Submit review" />
+        <p class="form-actions">
+            <a href="{{ url_for('index') }}">Cancel</a>
+            <button type="submit">Submit review</button>
+        </p>
     </form>
 {% endblock %}

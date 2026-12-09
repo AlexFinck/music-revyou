@@ -11,17 +11,19 @@
 
   <form action="/create" method="post">
     <p>
-      <label for="username">Username:</label><br />
+      <label for="username">Username (max. 16 characters):</label><br />
       <input type="text" id="username" name="username"
              value="{{ filled.username }}" maxlength="16" />
     </p>
     <p>
-      <label for="password1">Password:</label><br />
-      <input type="password" id="password1" name="password1" />
+      <label for="password1">Password (max. 64 characters):</label><br />
+      <input type="password" id="password1" name="password1"
+             maxlength="64" />
     </p>
     <p>
       <label for="password2">Password again:</label><br />
-      <input type="password" id="password2" name="password2" />
+      <input type="password" id="password2" name="password2"
+             maxlength="64" />
     </p>
     <input type="submit" value="Create account" />
   </form>
