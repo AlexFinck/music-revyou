@@ -1,8 +1,10 @@
+
 import db
 
 REVIEW_CARD_SQL = """
     SELECT r.id, r.album_title, r.artist, r.rating, r.review,
-           r.user_id, u.username, c.value AS genre
+           r.user_id, u.username,
+           GROUP_CONCAT(DISTINCT c.value) AS genres
     FROM reviews r
     JOIN users u ON u.id = r.user_id
     LEFT JOIN review_classes c ON c.review_id = r.id AND c.title = 'Genre'
@@ -10,29 +12,23 @@ REVIEW_CARD_SQL = """
 
 
 def _query_review_cards(sql, params=()):
-    cards = {}
-    sql += " ORDER BY r.id DESC, c.value"
+    sql += " GROUP BY r.id ORDER BY r.id DESC"
+    cards = []
 
     for row in db.query(sql, params):
-        review_id = row["id"]
-        if review_id not in cards:
-            card = dict(row)
-            excerpt = " ".join((card.pop("review") or "").split())
-            if len(excerpt) > 120:
-                words = excerpt[:120].rpartition(" ")[0]
-                excerpt = (words or excerpt[:119]) + "…"
+        card = dict(row)
+        excerpt = " ".join((card.pop("review") or "").split())
 
-            card["excerpt"] = excerpt
-            card["genres"] = []
-            del card["genre"]
-            cards[review_id] = card
+        if len(excerpt) > 120:
+            words = excerpt[:120].rpartition(" ")[0]
+            excerpt = (words or excerpt[:119]) + "…"
 
-        genre = row["genre"]
-        genres = cards[review_id]["genres"]
-        if genre is not None and genre not in genres:
-            genres.append(genre)
+        card["excerpt"] = excerpt
+        genres = card["genres"]
+        card["genres"] = sorted(genres.split(",")) if genres else []
+        cards.append(card)
 
-    return list(cards.values())
+    return cards
 
 
 def get_all_classes():
@@ -45,19 +41,23 @@ def get_all_classes():
     return classes
 
 
-def add_review(album_title, artist, release_year, rating, review, user_id, classes):
+def add_review(album_title, artist, release_year, rating, review,
+               user_id, classes):
     connection = db.get_connection()
+
     try:
         with connection:
             sql = """INSERT INTO reviews
-                     (album_title, artist, release_year, rating, review, user_id)
+                     (album_title, artist, release_year, rating, review,
+                      user_id)
                      VALUES (?, ?, ?, ?, ?, ?)"""
             cursor = connection.execute(
                 sql, [album_title, artist, release_year, rating, review, user_id]
             )
             review_id = cursor.lastrowid
 
-            sql = "INSERT INTO review_classes (review_id, title, value) VALUES (?, ?, ?)"
+            sql = """INSERT INTO review_classes (review_id, title, value)
+                     VALUES (?, ?, ?)"""
             connection.executemany(
                 sql, [(review_id, title, value) for title, value in classes]
             )
@@ -80,46 +80,44 @@ def get_reviews_by_user(user_id):
 
 
 def get_review(review_id):
-    sql = """SELECT
-    r.user_id,
-    u.username,
-    r.id,
-    r.album_title,
-    r.artist,
-    r.release_year,
-    r.rating,
-    r.review
-    FROM users u, reviews r
-    WHERE u.id = r.user_id
-    AND r.id = ?"""
+    sql = """SELECT r.user_id, u.username, r.id, r.album_title,
+                    r.artist, r.release_year, r.rating, r.review
+             FROM reviews r
+             JOIN users u ON u.id = r.user_id
+             WHERE r.id = ?"""
     result = db.query(sql, [review_id])
     return result[0] if result else None
 
 
-def update_review(review_id, album_title, artist, release_year, rating, review, classes):
+def update_review(review_id, album_title, artist, release_year, rating,
+                  review, classes):
     connection = db.get_connection()
 
     try:
         with connection:
             sql = """UPDATE reviews
-                     SET album_title = ?, artist = ?, release_year = ?, rating = ?, review = ?
+                     SET album_title = ?, artist = ?, release_year = ?,
+                         rating = ?, review = ?
                      WHERE id = ?"""
             connection.execute(
-                sql, [album_title, artist, release_year, rating, review, review_id]
+                sql, [album_title, artist, release_year, rating, review,
+                      review_id]
             )
 
             sql = "DELETE FROM review_classes WHERE review_id = ?"
             connection.execute(sql, [review_id])
 
-            sql = "INSERT INTO review_classes (review_id, title, value) VALUES (?, ?, ?)"
-            for title, value in classes:
-                connection.execute(sql, [review_id, title, value])
+            sql = """INSERT INTO review_classes (review_id, title, value)
+                     VALUES (?, ?, ?)"""
+            connection.executemany(
+                sql, [(review_id, title, value) for title, value in classes]
+            )
     finally:
         connection.close()
 
 
 def remove_review(review_id, user_id):
-    sql = """DELETE FROM reviews WHERE id = ? AND user_id = ?"""
+    sql = "DELETE FROM reviews WHERE id = ? AND user_id = ?"
     db.execute(sql, [review_id, user_id])
 
 
@@ -149,8 +147,10 @@ def add_comment(review_id, user_id, body):
 
 
 def get_comments(review_id):
-    sql = """SELECT comments.id, comments.body, users.id AS user_id, users.username
-             FROM comments JOIN users ON comments.user_id = users.id
+    sql = """SELECT comments.id, comments.body,
+                    users.id AS user_id, users.username
+             FROM comments
+             JOIN users ON comments.user_id = users.id
              WHERE comments.review_id = ?
              ORDER BY comments.id DESC"""
     return db.query(sql, [review_id])
