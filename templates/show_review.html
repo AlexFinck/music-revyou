@@ -4,7 +4,19 @@
 
 {% block content %}
     <div class="review-card-heading">
-        <h2>{{ review.album_title }}</h2>
+        <div class="review-heading">
+            <h2>{{ review.album_title }}</h2>
+            <p class="review-byline">
+                Reviewed by
+                <a href="{{ url_for(
+                    'show_user',
+                    user_id=review.user_id,
+                    search_query=request.args.get('search_query'),
+                    search_genre=request.args.getlist('search_genre'),
+                    search_language=request.args.getlist('search_language')
+                ) }}">{{ review.username }}</a>
+            </p>
+        </div>
         <span class="review-card-rating">{{ review.rating }}/10</span>
     </div>
 
@@ -23,76 +35,82 @@
         <p class="info">{{ message }}</p>
     {% endfor %}
 
-    <p><strong>Artist:</strong> {{ review.artist }}</p>
-    <p><strong>Release year:</strong> {{ review.release_year }}</p>
-    <p>
-        <strong>Reviewed by:</strong>
-        <a href="{{ url_for(
-            'show_user',
-            user_id=review.user_id,
-            search_query=request.args.get('search_query'),
-            search_genre=request.args.getlist('search_genre'),
-            search_language=request.args.getlist('search_language')
-        ) }}">{{ review.username }}</a>
-    </p>
+    <div class="album-details">
+        <p><strong>Artist:</strong> {{ review.artist }}</p>
+        <p><strong>Release year:</strong> {{ review.release_year }}</p>
 
-    {% for title, choices in classes | groupby("title") %}
-        <p><strong>{{ title }}:</strong> {{ choices | map(attribute="value") | join(", ") }}</p>
-    {% endfor %}
-
-    <h3>Review</h3>
-    <p>{{ (review.review or "No written review.") | show_lines }}</p>
-
-    <h3 id="comments">Comments</h3>
-
-    {% for message in get_flashed_messages(category_filter=["comment"]) %}
-        <p class="info">{{ message }}</p>
-    {% endfor %}
-
-    {% for comment in comments %}
-        <article class="comment">
-            <p class="comment-author">
-                <a href="{{ url_for('show_user', user_id=comment.user_id) }}">{{ comment.username }}</a>
-            </p>
-            <p class="comment-body">{{ comment.body | show_lines }}</p>
-
-            {% if session.get("user_id") == comment.user_id %}
-                <p class="comment-actions">
-                    <a href="{{ url_for(
-                        'edit_comment',
-                        comment_id=comment.id,
-                        from_profile=request.args.get('from_profile')
-                    ) }}" aria-label="Edit comment">Edit</a>
-                    <a href="{{ url_for(
-                        'remove_comment',
-                        comment_id=comment.id,
-                        from_profile=request.args.get('from_profile')
-                    ) }}" aria-label="Remove comment">Remove</a>
-                </p>
-            {% endif %}
-        </article>
-    {% else %}
-        <p>No comments yet.</p>
-    {% endfor %}
-
-    {% if session.get("user_id") is not none %}
-        <h3>New comment</h3>
-
-        <form class="comment-form" action="/create_comment" method="post">
-            <input type="hidden" name="review_id" value="{{ review.id }}" />
-            <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-
+        {% for title, choices in classes | groupby("title") %}
             <p>
-                <label for="comment">Comment:</label><br />
-                <textarea id="comment" name="comment" rows="3" cols="40"
-                          maxlength="500" required></textarea>
+                <strong>{{ title }}:</strong>
+                {{ choices | map(attribute="value") | join(", ") }}
             </p>
+        {% endfor %}
+    </div>
 
-            <input type="submit" value="Post comment" />
-        </form>
-    {% else %}
-        <p><a href="{{ url_for('login', review_id=review.id) }}">Log in to comment</a></p>
-    {% endif %}
+    <section class="review-section">
+        <h3>Review</h3>
+
+        {% if review.review %}
+            <p>{{ review.review | show_lines }}</p>
+        {% else %}
+            <p class="empty-message">No written review.</p>
+        {% endif %}
+    </section>
+
+    <section class="review-section">
+        <h3 id="comments">Comments</h3>
+
+        {% for message in get_flashed_messages(category_filter=["comment"]) %}
+            <p class="info">{{ message }}</p>
+        {% endfor %}
+
+        {% for comment in comments %}
+            <article class="comment">
+                <p class="comment-author">
+                    <a href="{{ url_for(
+                        'show_user', user_id=comment.user_id
+                    ) }}">{{ comment.username }}</a>
+                </p>
+                <p class="comment-body">{{ comment.body | show_lines }}</p>
+
+                {% if session.get("user_id") == comment.user_id %}
+                    <p class="comment-actions">
+                        <a href="{{ url_for(
+                            'edit_comment',
+                            comment_id=comment.id,
+                            from_profile=request.args.get('from_profile')
+                        ) }}" aria-label="Edit comment">Edit</a>
+                        <a href="{{ url_for(
+                            'remove_comment',
+                            comment_id=comment.id,
+                            from_profile=request.args.get('from_profile')
+                        ) }}" aria-label="Remove comment">Remove</a>
+                    </p>
+                {% endif %}
+            </article>
+        {% else %}
+            <p class="empty-message">No comments yet.</p>
+        {% endfor %}
+
+        {% if session.get("user_id") is not none %}
+            <h4>New comment</h4>
+
+            <form class="comment-form" action="/create_comment" method="post">
+                <input type="hidden" name="review_id" value="{{ review.id }}" />
+                <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+
+                <p>
+                    <label for="comment">Comment:</label><br />
+                    <textarea id="comment" name="comment" rows="3" cols="40"
+                              maxlength="500" required></textarea>
+                </p>
+
+                <input type="submit" value="Post comment" />
+            </form>
+        {% else %}
+            <p><a href="{{ url_for('login', review_id=review.id) }}">Log in to comment</a></p>
+        {% endif %}
+    </section>
 
     {% if request.args.get("search_query")
        or request.args.getlist("search_genre")
